@@ -1,0 +1,2440 @@
+{
+  "metadata": {
+    "generated_at": "2026-12-18T21:57:02.078167+00:00",
+    "analysis": "First-differenced Distributed Lag Model",
+    "target": "hitech_exports_usd",
+    "dependent_variable": "First difference of high-tech exports, measured in billions of USD",
+    "rd_variable": "First differences of rd_pct_gdp, with lags 0, 1 and 2",
+    "control": "First difference of gdp_ppp_percapita, measured in thousands of USD",
+    "primary_policy": "real_only",
+    "sensitivity_policy": "all_available",
+    "hac": {
+      "primary_bandwidth": 1,
+      "sensitivity_bandwidth": 2,
+      "small_sample_correction": true,
+      "use_t_distribution": true
+    },
+    "specifications": [
+      "baseline",
+      "dynamic_ar1"
+    ],
+    "notes": [
+      "Original levels DLM results are preserved separately.",
+      "First differences reduce trend-related non-stationarity but do not guarantee uncorrelated residuals.",
+      "Newey-West HAC adjusts coefficient covariance estimates and does not remove residual autocorrelation.",
+      "The dynamic specification includes lagged export changes.",
+      "The primary specification uses real-provenance observations only.",
+      "The all_available specification includes interpolated and extrapolated observations.",
+      "R-squared values are not directly comparable between levels and first-differenced models.",
+      "Results are exploratory and do not establish causality."
+    ]
+  },
+  "comparison_with_original_levels_dlm": [
+    {
+      "country": "Italy",
+      "old_N": 17,
+      "old_DW": 1.9798353058862963,
+      "old_LB2_p": 0.21302517761448783,
+      "old_joint_RD_HC3_p": 0.010217001418991352,
+      "old_max_lag_VIF": 36.912163616080484,
+      "real_N": 16,
+      "real_DW": 2.6462978965887727,
+      "real_LB2_p": 0.25755820061700946,
+      "real_joint_RD_p": 0.5909744270788583,
+      "real_max_VIF": 5.2366634016942815,
+      "AR1_DW": 2.53210775405115,
+      "AR1_LB2_p": 0.48870758799760694,
+      "AR1_joint_RD_p": 0.7761484935379594,
+      "all_available_N": 19,
+      "all_available_DW": 2.592507335189016,
+      "all_available_LB2_p": 0.29049142445685155,
+      "all_available_joint_RD_p": 0.37341487087115205
+    },
+    {
+      "country": "Finland",
+      "old_N": 17,
+      "old_DW": 1.5846753851253765,
+      "old_LB2_p": 0.14270281732672607,
+      "old_joint_RD_HC3_p": 0.000574869506412518,
+      "old_max_lag_VIF": 65.87918302472099,
+      "real_N": 16,
+      "real_DW": 2.6596375837372936,
+      "real_LB2_p": 0.11471892887965283,
+      "real_joint_RD_p": 0.43222189165774894,
+      "real_max_VIF": 3.2487442123305907,
+      "AR1_DW": 2.924587250721457,
+      "AR1_LB2_p": 0.05877800935774712,
+      "AR1_joint_RD_p": 0.008850476327712208,
+      "all_available_N": 19,
+      "all_available_DW": 2.5908761181195277,
+      "all_available_LB2_p": 0.3366395251651064,
+      "all_available_joint_RD_p": 0.35899308816768666
+    }
+  ],
+  "results": {
+    "Italy": {
+      "real_only": {
+        "baseline": {
+          "status": "ok",
+          "country": "Italy",
+          "source_policy": "real_only",
+          "specification": "first_difference_baseline",
+          "n_obs": 16,
+          "n_parameters": 8,
+          "df_resid": 8.0,
+          "year_start": 2008,
+          "year_end": 2023,
+          "fit_years": [
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023
+          ],
+          "predictors": [
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2",
+            "d_gdp_pc_1k",
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_italy_surge_2022_2024"
+          ],
+          "rd_lag_terms": [
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2"
+          ],
+          "break_terms": [
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_italy_surge_2022_2024"
+          ],
+          "provenance_counts": {
+            "hitech_exports_usd": {
+              "real": 18,
+              "extrapolated_lead": 3,
+              "extrapolated_trail": 1
+            },
+            "rd_pct_gdp": {
+              "real": 20,
+              "extrapolated_trail": 2
+            },
+            "gdp_ppp_percapita": {
+              "real": 22
+            }
+          },
+          "fit": {
+            "r_squared": 0.7126464575497025,
+            "adj_r_squared": 0.4612121079056921,
+            "aic": 80.2698847879557,
+            "bic": 86.45059456587396
+          },
+          "coefficients": [
+            {
+              "feature": "const",
+              "coef": 0.04796003152658335,
+              "se_ols": 2.212097203384044,
+              "p_ols": 0.9832335913686504,
+              "se_hac1": 2.2818993254415423,
+              "p_hac1": 0.9837463808601761,
+              "se_hac2": 2.0459212111939236,
+              "p_hac2": 0.9818720423200064,
+              "ci95_hac1": [
+                -5.2141092490612095,
+                5.310029312114377
+              ]
+            },
+            {
+              "feature": "d_rd_lag0",
+              "coef": -28.613003152629158,
+              "se_ols": 30.99582262808232,
+              "p_ols": 0.3829398870025509,
+              "se_hac1": 38.125076438724484,
+              "p_hac1": 0.4744444271501617,
+              "se_hac2": 38.56999677298898,
+              "p_hac2": 0.4793909161326457,
+              "ci95_hac1": [
+                -116.52958707530273,
+                59.303580770044405
+              ]
+            },
+            {
+              "feature": "d_rd_lag1",
+              "coef": 33.61310946281259,
+              "se_ols": 32.67352346092666,
+              "p_ols": 0.33369077105983425,
+              "se_hac1": 27.85250507667834,
+              "p_hac1": 0.26197042546921495,
+              "se_hac2": 24.668854528322445,
+              "p_hac2": 0.21013526940365956,
+              "ci95_hac1": [
+                -30.614882419802683,
+                97.84110134542786
+              ]
+            },
+            {
+              "feature": "d_rd_lag2",
+              "coef": 11.61453652393633,
+              "se_ols": 24.619408977041044,
+              "p_ols": 0.6496948000768475,
+              "se_hac1": 12.560528217011017,
+              "p_hac1": 0.3821749376892041,
+              "se_hac2": 12.711780447859947,
+              "p_hac2": 0.3875909476428011,
+              "ci95_hac1": [
+                -17.350093484839682,
+                40.57916653271234
+              ]
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "coef": 0.14011396007898896,
+              "se_ols": 0.526777767868009,
+              "p_ols": 0.7969787127225223,
+              "se_hac1": 0.6035611577113974,
+              "p_hac1": 0.8222534259278639,
+              "se_hac2": 0.5980872141918516,
+              "p_hac2": 0.8206595375584196,
+              "ci95_hac1": [
+                -1.2517005654521072,
+                1.531928485610085
+              ]
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "coef": -1.6589497273589826,
+              "se_ols": 2.182160332435081,
+              "p_ols": 0.4689256810814072,
+              "se_hac1": 1.8124948896497646,
+              "p_hac1": 0.38679874946919396,
+              "se_hac2": 1.5387560494505501,
+              "p_hac2": 0.3124155972157338,
+              "ci95_hac1": [
+                -5.838570437927758,
+                2.5206709832097927
+              ]
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "coef": -0.6301642622122563,
+              "se_ols": 2.3422408579725436,
+              "p_ols": 0.7947048840841597,
+              "se_hac1": 2.5174046319146233,
+              "p_hac1": 0.8086462507441351,
+              "se_hac2": 2.605119286357638,
+              "p_hac2": 0.8149472031398316,
+              "ci95_hac1": [
+                -6.4353097533894985,
+                5.174981228964986
+              ]
+            },
+            {
+              "feature": "break_italy_surge_2022_2024",
+              "coef": 8.923075622885674,
+              "se_ols": 4.411008432369171,
+              "p_ols": 0.0777070676993865,
+              "se_hac1": 2.7107284392436735,
+              "p_hac1": 0.010993081123599615,
+              "se_hac2": 2.4733305920897557,
+              "p_hac2": 0.006904515850485721,
+              "ci95_hac1": [
+                2.6721246325742287,
+                15.174026613197121
+              ]
+            }
+          ],
+          "vif": [
+            {
+              "feature": "d_rd_lag0",
+              "VIF": 3.5403427608948905,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag1",
+              "VIF": 4.063313220567505,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag2",
+              "VIF": 1.9365469936164148,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "VIF": 3.63241164254949,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "VIF": 1.2815991102887754,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "VIF": 1.4765290250655283,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_italy_surge_2022_2024",
+              "VIF": 5.2366634016942815,
+              "is_infinite": false
+            }
+          ],
+          "joint_rd_test": {
+            "statistic": 0.6754721930382416,
+            "p_value": 0.5909744270788583,
+            "df_num": 3,
+            "df_denom": 8.0
+          },
+          "residual_diagnostics": {
+            "durbin_watson": 2.6462978965887727,
+            "ljung_box": {
+              "1": {
+                "statistic": 2.5552529003481435,
+                "p_value": 0.10992822237672022
+              },
+              "2": {
+                "statistic": 2.713019125207598,
+                "p_value": 0.25755820061700946
+              }
+            }
+          },
+          "adf": {
+            "levels": {
+              "hitech_exports_usd": {
+                "n_obs": 18,
+                "statistic": 2.4738957910437374,
+                "p_value": 0.9990409463520383,
+                "stationary_5pct": false
+              },
+              "rd_pct_gdp": {
+                "n_obs": 20,
+                "statistic": -1.6478407360737657,
+                "p_value": 0.45816678689837165,
+                "stationary_5pct": false
+              },
+              "gdp_ppp_percapita": {
+                "n_obs": 22,
+                "statistic": 1.1510904509093354,
+                "p_value": 0.9956299153695316,
+                "stationary_5pct": false
+              }
+            },
+            "first_differences": {
+              "exports": {
+                "n_obs": 17,
+                "statistic": -2.264119955465878,
+                "p_value": 0.1838011695040892,
+                "stationary_5pct": false
+              },
+              "rd": {
+                "n_obs": 19,
+                "statistic": -3.327381228727633,
+                "p_value": 0.013698025988375561,
+                "stationary_5pct": true
+              },
+              "gdp_per_capita": {
+                "n_obs": 21,
+                "statistic": -3.424171747967697,
+                "p_value": 0.0101619451723618,
+                "stationary_5pct": true
+              }
+            }
+          },
+          "warnings": [
+            "At least one first-differenced series remains non-stationary.",
+            "Small estimation sample; interpret inference cautiously."
+          ]
+        },
+        "dynamic_ar1": {
+          "status": "ok",
+          "country": "Italy",
+          "source_policy": "real_only",
+          "specification": "first_difference_dynamic_ar1",
+          "n_obs": 15,
+          "n_parameters": 9,
+          "df_resid": 6.0,
+          "year_start": 2009,
+          "year_end": 2023,
+          "fit_years": [
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023
+          ],
+          "predictors": [
+            "d_export_lag1",
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2",
+            "d_gdp_pc_1k",
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_italy_surge_2022_2024"
+          ],
+          "rd_lag_terms": [
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2"
+          ],
+          "break_terms": [
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_italy_surge_2022_2024"
+          ],
+          "provenance_counts": {
+            "hitech_exports_usd": {
+              "real": 18,
+              "extrapolated_lead": 3,
+              "extrapolated_trail": 1
+            },
+            "rd_pct_gdp": {
+              "real": 20,
+              "extrapolated_trail": 2
+            },
+            "gdp_ppp_percapita": {
+              "real": 22
+            }
+          },
+          "fit": {
+            "r_squared": 0.7840656400028314,
+            "adj_r_squared": 0.4961531600066066,
+            "aic": 74.93329107015109,
+            "bic": 81.30574288007098
+          },
+          "coefficients": [
+            {
+              "feature": "const",
+              "coef": 1.2810278251127016,
+              "se_ols": 2.5249724238432822,
+              "p_ols": 0.6300173930177496,
+              "se_hac1": 2.0688900827049084,
+              "p_hac1": 0.5585557517616001,
+              "se_hac2": 2.015971402203728,
+              "p_hac2": 0.5485946341349951,
+              "ci95_hac1": [
+                -3.7813638369742533,
+                6.3434194871996565
+              ]
+            },
+            {
+              "feature": "d_export_lag1",
+              "coef": -0.25924095545922415,
+              "se_ols": 0.3232748950154458,
+              "p_ols": 0.45317983134900475,
+              "se_hac1": 0.16673621968893365,
+              "p_hac1": 0.17099195095283568,
+              "se_hac2": 0.13808515621828982,
+              "p_hac2": 0.10954931443541771,
+              "ci95_hac1": [
+                -0.6672297874311885,
+                0.1487478765127403
+              ]
+            },
+            {
+              "feature": "d_rd_lag0",
+              "coef": -35.318016750818735,
+              "se_ols": 31.726702918228415,
+              "p_ols": 0.30822340748066696,
+              "se_hac1": 38.77993454477269,
+              "p_hac1": 0.39754902814889814,
+              "se_hac2": 39.760126373144814,
+              "p_hac2": 0.40858709177451263,
+              "ci95_hac1": [
+                -130.20909817504958,
+                59.57306467341211
+              ]
+            },
+            {
+              "feature": "d_rd_lag1",
+              "coef": 12.629448054650275,
+              "se_ols": 38.82628933935652,
+              "p_ols": 0.756012197657371,
+              "se_hac1": 23.506878795595803,
+              "p_hac1": 0.6104140501987695,
+              "se_hac2": 23.310819152858024,
+              "p_hac2": 0.6074835971343809,
+              "ci95_hac1": [
+                -44.88981225372169,
+                70.14870836302225
+              ]
+            },
+            {
+              "feature": "d_rd_lag2",
+              "coef": 6.3090302665680165,
+              "se_ols": 25.850621066723914,
+              "p_ols": 0.8153176902614337,
+              "se_hac1": 16.01042161671824,
+              "p_hac1": 0.7071621637821701,
+              "se_hac2": 16.999554311644534,
+              "p_hac2": 0.7232929676085725,
+              "ci95_hac1": [
+                -32.867060129207594,
+                45.485120662343625
+              ]
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "coef": -0.11642407744067901,
+              "se_ols": 0.5635039073541621,
+              "p_ols": 0.8431493422994595,
+              "se_hac1": 0.512447975181472,
+              "p_hac1": 0.8278177328145914,
+              "se_hac2": 0.5150444515818934,
+              "p_hac2": 0.8286686810598459,
+              "ci95_hac1": [
+                -1.3703391010074708,
+                1.1374909461261127
+              ]
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "coef": -3.4358477820244144,
+              "se_ols": 2.9610142999654387,
+              "p_ols": 0.28998055901658865,
+              "se_hac1": 1.1568191860296753,
+              "p_hac1": 0.024954874124914983,
+              "se_hac2": 1.026500203619724,
+              "p_hac2": 0.015473968562705546,
+              "ci95_hac1": [
+                -6.266482357952315,
+                -0.6052132060965145
+              ]
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "coef": -0.4765875595906106,
+              "se_ols": 2.3508314370987615,
+              "p_ols": 0.8460448434142718,
+              "se_hac1": 2.6231447077644887,
+              "p_hac1": 0.8618120212004972,
+              "se_hac2": 2.666046647979766,
+              "p_hac2": 0.8640081040809418,
+              "ci95_hac1": [
+                -6.89519143228777,
+                5.942016313106548
+              ]
+            },
+            {
+              "feature": "break_italy_surge_2022_2024",
+              "coef": 9.011265960351384,
+              "se_ols": 4.4154919540877735,
+              "p_ols": 0.08734402715721179,
+              "se_hac1": 2.847907552740986,
+              "p_hac1": 0.019461899540428526,
+              "se_hac2": 2.6593556616235245,
+              "p_hac2": 0.014702534569668751,
+              "ci95_hac1": [
+                2.042687218584172,
+                15.979844702118596
+              ]
+            }
+          ],
+          "vif": [
+            {
+              "feature": "d_export_lag1",
+              "VIF": 2.3923559013726714,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag0",
+              "VIF": 3.6637933941927927,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag1",
+              "VIF": 5.543713971505812,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag2",
+              "VIF": 2.1054666649969827,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "VIF": 4.143464289539983,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "VIF": 1.256216570758166,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "VIF": 1.4705229276839642,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_italy_surge_2022_2024",
+              "VIF": 5.1878452880831425,
+              "is_infinite": false
+            }
+          ],
+          "joint_rd_test": {
+            "statistic": 0.3726158926638501,
+            "p_value": 0.7761484935379594,
+            "df_num": 3,
+            "df_denom": 6.0
+          },
+          "residual_diagnostics": {
+            "durbin_watson": 2.53210775405115,
+            "ljung_box": {
+              "1": {
+                "statistic": 1.3750837364468655,
+                "p_value": 0.24094034418131188
+              },
+              "2": {
+                "statistic": 1.431981895846685,
+                "p_value": 0.48870758799760694
+              }
+            }
+          },
+          "adf": {
+            "levels": {
+              "hitech_exports_usd": {
+                "n_obs": 18,
+                "statistic": 2.4738957910437374,
+                "p_value": 0.9990409463520383,
+                "stationary_5pct": false
+              },
+              "rd_pct_gdp": {
+                "n_obs": 20,
+                "statistic": -1.6478407360737657,
+                "p_value": 0.45816678689837165,
+                "stationary_5pct": false
+              },
+              "gdp_ppp_percapita": {
+                "n_obs": 22,
+                "statistic": 1.1510904509093354,
+                "p_value": 0.9956299153695316,
+                "stationary_5pct": false
+              }
+            },
+            "first_differences": {
+              "exports": {
+                "n_obs": 17,
+                "statistic": -2.264119955465878,
+                "p_value": 0.1838011695040892,
+                "stationary_5pct": false
+              },
+              "rd": {
+                "n_obs": 19,
+                "statistic": -3.327381228727633,
+                "p_value": 0.013698025988375561,
+                "stationary_5pct": true
+              },
+              "gdp_per_capita": {
+                "n_obs": 21,
+                "statistic": -3.424171747967697,
+                "p_value": 0.0101619451723618,
+                "stationary_5pct": true
+              }
+            }
+          },
+          "warnings": [
+            "At least one first-differenced series remains non-stationary.",
+            "Small estimation sample; interpret inference cautiously."
+          ]
+        }
+      },
+      "all_available": {
+        "baseline": {
+          "status": "ok",
+          "country": "Italy",
+          "source_policy": "all_available",
+          "specification": "first_difference_baseline",
+          "n_obs": 19,
+          "n_parameters": 8,
+          "df_resid": 11.0,
+          "year_start": 2007,
+          "year_end": 2025,
+          "fit_years": [
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ],
+          "predictors": [
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2",
+            "d_gdp_pc_1k",
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_italy_surge_2022_2024"
+          ],
+          "rd_lag_terms": [
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2"
+          ],
+          "break_terms": [
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_italy_surge_2022_2024"
+          ],
+          "provenance_counts": {
+            "hitech_exports_usd": {
+              "real": 18,
+              "extrapolated_lead": 3,
+              "extrapolated_trail": 1
+            },
+            "rd_pct_gdp": {
+              "real": 20,
+              "extrapolated_trail": 2
+            },
+            "gdp_ppp_percapita": {
+              "real": 22
+            }
+          },
+          "fit": {
+            "r_squared": 0.7590979927201864,
+            "adj_r_squared": 0.605796715360305,
+            "aic": 89.74073655521596,
+            "bic": 97.29624838854748
+          },
+          "coefficients": [
+            {
+              "feature": "const",
+              "coef": -0.03686428761246352,
+              "se_ols": 1.6839101897515567,
+              "p_ols": 0.9829261180252212,
+              "se_hac1": 1.7400997120918045,
+              "p_hac1": 0.9834773589078458,
+              "se_hac2": 1.5806389450306373,
+              "p_hac2": 0.9818108076494183,
+              "ci95_hac1": [
+                -3.8667979310062583,
+                3.793069355781331
+              ]
+            },
+            {
+              "feature": "d_rd_lag0",
+              "coef": -24.101887225657595,
+              "se_ols": 24.90848044992814,
+              "p_ols": 0.3540287999808111,
+              "se_hac1": 30.91879667170507,
+              "p_hac1": 0.45211797617390403,
+              "se_hac2": 31.510067910083503,
+              "p_hac2": 0.4604296038084166,
+              "ci95_hac1": [
+                -92.15369986797121,
+                43.94992541665603
+              ]
+            },
+            {
+              "feature": "d_rd_lag1",
+              "coef": 32.50123171638373,
+              "se_ols": 22.73405887508682,
+              "p_ols": 0.18060536818085823,
+              "se_hac1": 19.002154665534494,
+              "p_hac1": 0.11521112049498737,
+              "se_hac2": 17.96573511177855,
+              "p_hac2": 0.09782346944917909,
+              "ci95_hac1": [
+                -9.32222871222379,
+                74.32469214499125
+              ]
+            },
+            {
+              "feature": "d_rd_lag2",
+              "coef": 9.920060229467616,
+              "se_ols": 20.473441989640634,
+              "p_ols": 0.6375114990748854,
+              "se_hac1": 12.497000506946748,
+              "p_hac1": 0.44410151132856884,
+              "se_hac2": 12.670111574315918,
+              "p_hac2": 0.4501844236239478,
+              "ci95_hac1": [
+                -17.585652431979863,
+                37.4257728909151
+              ]
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "coef": 0.2404654362469859,
+              "se_ols": 0.4197503842702929,
+              "p_ols": 0.5782499406219325,
+              "se_hac1": 0.47877623873729847,
+              "p_hac1": 0.6253934593649991,
+              "se_hac2": 0.47402869336147163,
+              "p_hac2": 0.6219736677893001,
+              "ci95_hac1": [
+                -0.8133139602182996,
+                1.2942448327122715
+              ]
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "coef": -1.6799314826528688,
+              "se_ols": 1.8517723949061808,
+              "p_ols": 0.3837434467797661,
+              "se_hac1": 1.547000240706151,
+              "p_hac1": 0.30073512503796784,
+              "se_hac2": 1.3644058359077824,
+              "p_hac2": 0.2439029631018325,
+              "ci95_hac1": [
+                -5.0848560551053,
+                1.7249930897995627
+              ]
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "coef": -0.4809645419041229,
+              "se_ols": 1.9941892773823082,
+              "p_ols": 0.8138499072845256,
+              "se_hac1": 2.152856239639284,
+              "p_hac1": 0.8273129768450035,
+              "se_hac2": 2.236655117013487,
+              "p_hac2": 0.8336730106838086,
+              "ci95_hac1": [
+                -5.219369177160876,
+                4.25744009335263
+              ]
+            },
+            {
+              "feature": "break_italy_surge_2022_2024",
+              "coef": 8.255650899673512,
+              "se_ols": 2.670278395285065,
+              "p_ols": 0.010255240518853079,
+              "se_hac1": 1.279120675728522,
+              "p_hac1": 4.7150739535214995e-05,
+              "se_hac2": 1.2269966594935133,
+              "p_hac2": 3.2502266303714426e-05,
+              "ci95_hac1": [
+                5.440325274428646,
+                11.070976524918379
+              ]
+            }
+          ],
+          "vif": [
+            {
+              "feature": "d_rd_lag0",
+              "VIF": 3.137598657477912,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag1",
+              "VIF": 2.6564199512129822,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag2",
+              "VIF": 2.202386641355336,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "VIF": 3.1068401841906956,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "VIF": 1.2516340922218823,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "VIF": 1.451559780326608,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_italy_surge_2022_2024",
+              "VIF": 3.674325079224831,
+              "is_infinite": false
+            }
+          ],
+          "joint_rd_test": {
+            "statistic": 1.1463643278288578,
+            "p_value": 0.37341487087115205,
+            "df_num": 3,
+            "df_denom": 11.0
+          },
+          "residual_diagnostics": {
+            "durbin_watson": 2.592507335189016,
+            "ljung_box": {
+              "1": {
+                "statistic": 2.111553755402814,
+                "p_value": 0.1461908190429951
+              },
+              "2": {
+                "statistic": 2.4723624461357683,
+                "p_value": 0.29049142445685155
+              }
+            }
+          },
+          "adf": {
+            "levels": {
+              "hitech_exports_usd": {
+                "n_obs": 22,
+                "statistic": 1.2544901467472265,
+                "p_value": 0.9963415601612478,
+                "stationary_5pct": false
+              },
+              "rd_pct_gdp": {
+                "n_obs": 22,
+                "statistic": -1.718780353774669,
+                "p_value": 0.42146317227896274,
+                "stationary_5pct": false
+              },
+              "gdp_ppp_percapita": {
+                "n_obs": 22,
+                "statistic": 1.1510904509093354,
+                "p_value": 0.9956299153695316,
+                "stationary_5pct": false
+              }
+            },
+            "first_differences": {
+              "exports": {
+                "n_obs": 21,
+                "statistic": -3.2524582303288914,
+                "p_value": 0.01714203098755694,
+                "stationary_5pct": true
+              },
+              "rd": {
+                "n_obs": 21,
+                "statistic": -3.52345246931182,
+                "p_value": 0.007404821614484387,
+                "stationary_5pct": true
+              },
+              "gdp_per_capita": {
+                "n_obs": 21,
+                "statistic": -3.424171747967697,
+                "p_value": 0.0101619451723618,
+                "stationary_5pct": true
+              }
+            }
+          },
+          "warnings": []
+        },
+        "dynamic_ar1": {
+          "status": "ok",
+          "country": "Italy",
+          "source_policy": "all_available",
+          "specification": "first_difference_dynamic_ar1",
+          "n_obs": 19,
+          "n_parameters": 9,
+          "df_resid": 10.0,
+          "year_start": 2007,
+          "year_end": 2025,
+          "fit_years": [
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ],
+          "predictors": [
+            "d_export_lag1",
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2",
+            "d_gdp_pc_1k",
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_italy_surge_2022_2024"
+          ],
+          "rd_lag_terms": [
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2"
+          ],
+          "break_terms": [
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_italy_surge_2022_2024"
+          ],
+          "provenance_counts": {
+            "hitech_exports_usd": {
+              "real": 18,
+              "extrapolated_lead": 3,
+              "extrapolated_trail": 1
+            },
+            "rd_pct_gdp": {
+              "real": 20,
+              "extrapolated_trail": 2
+            },
+            "gdp_ppp_percapita": {
+              "real": 22
+            }
+          },
+          "fit": {
+            "r_squared": 0.7688832054224228,
+            "adj_r_squared": 0.5839897697603611,
+            "aic": 90.95286250971337,
+            "bic": 99.45281332221134
+          },
+          "coefficients": [
+            {
+              "feature": "const",
+              "coef": 0.6761679380225322,
+              "se_ols": 2.047739765309535,
+              "p_ols": 0.7480607442390497,
+              "se_hac1": 1.8598510771799974,
+              "p_hac1": 0.7237546900341116,
+              "se_hac2": 1.7322870133984987,
+              "p_hac2": 0.7044761880967021,
+              "ci95_hac1": [
+                -3.467838505950742,
+                4.820174381995806
+              ]
+            },
+            {
+              "feature": "d_export_lag1",
+              "coef": -0.14440358067157782,
+              "se_ols": 0.22192620150237474,
+              "p_ols": 0.52991705585462,
+              "se_hac1": 0.08998701691668091,
+              "p_hac1": 0.13963758859830935,
+              "se_hac2": 0.07845334521465563,
+              "p_hac2": 0.09550004765157386,
+              "ci95_hac1": [
+                -0.34490714923798066,
+                0.05609998789482501
+              ]
+            },
+            {
+              "feature": "d_rd_lag0",
+              "coef": -28.788111533208735,
+              "se_ols": 26.582382534409707,
+              "p_ols": 0.3042400003921506,
+              "se_hac1": 31.721787504109866,
+              "p_hac1": 0.3854800179971187,
+              "se_hac2": 32.242664289422805,
+              "p_hac2": 0.3929126722792114,
+              "ci95_hac1": [
+                -99.46865872556862,
+                41.89243565915115
+              ]
+            },
+            {
+              "feature": "d_rd_lag1",
+              "coef": 24.372784274476146,
+              "se_ols": 26.485523075349764,
+              "p_ols": 0.37911626103729723,
+              "se_hac1": 18.07702645017837,
+              "p_hac1": 0.2073145608902571,
+              "se_hac2": 17.46881299945529,
+              "p_hac2": 0.193160497916927,
+              "ci95_hac1": [
+                -15.905340687549796,
+                64.65090923650209
+              ]
+            },
+            {
+              "feature": "d_rd_lag2",
+              "coef": 5.364558389574949,
+              "se_ols": 22.166754008895914,
+              "p_ols": 0.8136637893939863,
+              "se_hac1": 12.422742782208706,
+              "p_hac1": 0.675024759914525,
+              "se_hac2": 12.218819515568507,
+              "p_hac2": 0.6699666496850423,
+              "ci95_hac1": [
+                -22.315037451696327,
+                33.044154230846225
+              ]
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "coef": 0.12542679662527764,
+              "se_ols": 0.4660409523853687,
+              "p_ols": 0.7932989991268401,
+              "se_hac1": 0.4904305102001456,
+              "p_hac1": 0.8033288582556112,
+              "se_hac2": 0.4837475889619432,
+              "p_hac2": 0.8006774710869089,
+              "ci95_hac1": [
+                -0.9673204773511174,
+                1.2181740706016726
+              ]
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "coef": -1.428836281519608,
+              "se_ols": 1.9410482267634892,
+              "p_ols": 0.4785718499862659,
+              "se_hac1": 1.5496598226164433,
+              "p_hac1": 0.37822033004648486,
+              "se_hac2": 1.4006750161133015,
+              "p_hac2": 0.3317230483286017,
+              "ci95_hac1": [
+                -4.8816935396534635,
+                2.024020976614247
+              ]
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "coef": -0.5549527625709376,
+              "se_ols": 2.0517584530495077,
+              "p_ols": 0.79229391102827,
+              "se_hac1": 2.1372684985819452,
+              "p_hac1": 0.8003972232994432,
+              "se_hac2": 2.207517748621862,
+              "p_hac2": 0.8066014635082073,
+              "ci95_hac1": [
+                -5.317083741387741,
+                4.207178216245865
+              ]
+            },
+            {
+              "feature": "break_italy_surge_2022_2024",
+              "coef": 8.460776541955864,
+              "se_ols": 2.7611978048922907,
+              "p_ols": 0.011959144947142734,
+              "se_hac1": 1.326348826418918,
+              "p_hac1": 8.04625016343406e-05,
+              "se_hac2": 1.2693400378767843,
+              "p_hac2": 5.600029488539595e-05,
+              "ci95_hac1": [
+                5.505487190525475,
+                11.416065893386254
+              ]
+            }
+          ],
+          "vif": [
+            {
+              "feature": "d_export_lag1",
+              "VIF": 2.1004958780741663,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag0",
+              "VIF": 3.3861559618468973,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag1",
+              "VIF": 3.41645818437902,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag2",
+              "VIF": 2.4464270567295863,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "VIF": 3.629118081298224,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "VIF": 1.3031399306658245,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "VIF": 1.456031811294143,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_italy_surge_2022_2024",
+              "VIF": 3.7228519027450107,
+              "is_infinite": false
+            }
+          ],
+          "joint_rd_test": {
+            "statistic": 1.1797133465935508,
+            "p_value": 0.3659040941868475,
+            "df_num": 3,
+            "df_denom": 10.0
+          },
+          "residual_diagnostics": {
+            "durbin_watson": 2.5156057097348197,
+            "ljung_box": {
+              "1": {
+                "statistic": 1.6826321220384404,
+                "p_value": 0.19457507225295617
+              },
+              "2": {
+                "statistic": 2.165944564942891,
+                "p_value": 0.33858765040364297
+              }
+            }
+          },
+          "adf": {
+            "levels": {
+              "hitech_exports_usd": {
+                "n_obs": 22,
+                "statistic": 1.2544901467472265,
+                "p_value": 0.9963415601612478,
+                "stationary_5pct": false
+              },
+              "rd_pct_gdp": {
+                "n_obs": 22,
+                "statistic": -1.718780353774669,
+                "p_value": 0.42146317227896274,
+                "stationary_5pct": false
+              },
+              "gdp_ppp_percapita": {
+                "n_obs": 22,
+                "statistic": 1.1510904509093354,
+                "p_value": 0.9956299153695316,
+                "stationary_5pct": false
+              }
+            },
+            "first_differences": {
+              "exports": {
+                "n_obs": 21,
+                "statistic": -3.2524582303288914,
+                "p_value": 0.01714203098755694,
+                "stationary_5pct": true
+              },
+              "rd": {
+                "n_obs": 21,
+                "statistic": -3.52345246931182,
+                "p_value": 0.007404821614484387,
+                "stationary_5pct": true
+              },
+              "gdp_per_capita": {
+                "n_obs": 21,
+                "statistic": -3.424171747967697,
+                "p_value": 0.0101619451723618,
+                "stationary_5pct": true
+              }
+            }
+          },
+          "warnings": []
+        }
+      }
+    },
+    "Finland": {
+      "real_only": {
+        "baseline": {
+          "status": "ok",
+          "country": "Finland",
+          "source_policy": "real_only",
+          "specification": "first_difference_baseline",
+          "n_obs": 16,
+          "n_parameters": 8,
+          "df_resid": 8.0,
+          "year_start": 2008,
+          "year_end": 2023,
+          "fit_years": [
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023
+          ],
+          "predictors": [
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2",
+            "d_gdp_pc_1k",
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_nokia_2009_2014"
+          ],
+          "rd_lag_terms": [
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2"
+          ],
+          "break_terms": [
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_nokia_2009_2014"
+          ],
+          "provenance_counts": {
+            "hitech_exports_usd": {
+              "real": 19,
+              "extrapolated_lead": 3
+            },
+            "rd_pct_gdp": {
+              "real": 21,
+              "interpolated": 1
+            },
+            "gdp_ppp_percapita": {
+              "real": 22
+            }
+          },
+          "fit": {
+            "r_squared": 0.6802382999946998,
+            "adj_r_squared": 0.4004468124900621,
+            "aic": 66.36787141530911,
+            "bic": 72.54858119322736
+          },
+          "coefficients": [
+            {
+              "feature": "const",
+              "coef": -1.891487862053422,
+              "se_ols": 1.339556464826868,
+              "p_ols": 0.19563636298159787,
+              "se_hac1": 0.9503165247141244,
+              "p_hac1": 0.08172531318487639,
+              "se_hac2": 0.9434698629203127,
+              "p_hac2": 0.07991709815070323,
+              "ci95_hac1": [
+                -4.082921697797045,
+                0.2999459736902008
+              ]
+            },
+            {
+              "feature": "d_rd_lag0",
+              "coef": 2.0418991369803896,
+              "se_ols": 5.52486735848827,
+              "p_ols": 0.7212845375535903,
+              "se_hac1": 2.6343182441667228,
+              "p_hac1": 0.46056665466890107,
+              "se_hac2": 2.7874614426657676,
+              "p_hac2": 0.4847512817408074,
+              "ci95_hac1": [
+                -4.03284962751185,
+                8.116647901472628
+              ]
+            },
+            {
+              "feature": "d_rd_lag1",
+              "coef": -7.2674075267001585,
+              "se_ols": 5.233620134423217,
+              "p_ols": 0.2023918825498048,
+              "se_hac1": 6.051792984273139,
+              "p_hac1": 0.2641483296165426,
+              "se_hac2": 6.179787956202926,
+              "p_hac2": 0.2734034907871831,
+              "ci95_hac1": [
+                -21.222867173833578,
+                6.68805212043326
+              ]
+            },
+            {
+              "feature": "d_rd_lag2",
+              "coef": 0.1110215567520807,
+              "se_ols": 4.582346159288099,
+              "p_ols": 0.9812640943402453,
+              "se_hac1": 3.755115219195837,
+              "p_hac1": 0.9771379093972639,
+              "se_hac2": 4.122203501208105,
+              "p_hac2": 0.9791732314153941,
+              "ci95_hac1": [
+                -8.548289666881617,
+                8.770332780385777
+              ]
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "coef": 0.7005203701239325,
+              "se_ols": 0.39909984605461163,
+              "p_ols": 0.11729180534519344,
+              "se_hac1": 0.43300927555702273,
+              "p_hac1": 0.14436796811340097,
+              "se_hac2": 0.44465893757649394,
+              "p_hac2": 0.15381046713230592,
+              "ci95_hac1": [
+                -0.298000809892322,
+                1.699041550140187
+              ]
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "coef": -1.3716991990272533,
+              "se_ols": 1.9812012331343416,
+              "p_ols": 0.5083072972552146,
+              "se_hac1": 2.404356394071571,
+              "p_hac1": 0.5839985750956953,
+              "se_hac2": 2.1429735868414665,
+              "p_hac2": 0.5400080898357871,
+              "ci95_hac1": [
+                -6.916154986260873,
+                4.172756588206365
+              ]
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "coef": 1.139316275158459,
+              "se_ols": 1.5352096318363553,
+              "p_ols": 0.47923149923829306,
+              "se_hac1": 0.48109866587301375,
+              "p_hac1": 0.04537689965509632,
+              "se_hac2": 0.3902228634032924,
+              "p_hac2": 0.019301461648959944,
+              "ci95_hac1": [
+                0.02990076221408189,
+                2.2487317881028357
+              ]
+            },
+            {
+              "feature": "break_nokia_2009_2014",
+              "coef": 0.04279805308135995,
+              "se_ols": 1.3958025174443314,
+              "p_ols": 0.9762902729176101,
+              "se_hac1": 0.6493005324874136,
+              "p_hac1": 0.9490636632736609,
+              "se_hac2": 0.7069609527968927,
+              "p_hac2": 0.9532121222220251,
+              "ci95_hac1": [
+                -1.4544916598248827,
+                1.5400877659876024
+              ]
+            }
+          ],
+          "vif": [
+            {
+              "feature": "d_rd_lag0",
+              "VIF": 3.2487442123305907,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag1",
+              "VIF": 2.7498498677808008,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag2",
+              "VIF": 2.1141654512171737,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "VIF": 2.513457489803504,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "VIF": 2.5187440857664596,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "VIF": 1.512384568555936,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_nokia_2009_2014",
+              "VIF": 2.6789711585276503,
+              "is_infinite": false
+            }
+          ],
+          "joint_rd_test": {
+            "statistic": 1.022892733835115,
+            "p_value": 0.43222189165774894,
+            "df_num": 3,
+            "df_denom": 8.0
+          },
+          "residual_diagnostics": {
+            "durbin_watson": 2.6596375837372936,
+            "ljung_box": {
+              "1": {
+                "statistic": 4.258385316314601,
+                "p_value": 0.03905702895127554
+              },
+              "2": {
+                "statistic": 4.330540477995051,
+                "p_value": 0.11471892887965283
+              }
+            }
+          },
+          "adf": {
+            "levels": {
+              "hitech_exports_usd": {
+                "n_obs": 19,
+                "statistic": -18.245003083502347,
+                "p_value": 2.350108844504224e-30,
+                "stationary_5pct": true
+              },
+              "rd_pct_gdp": {
+                "n_obs": 21,
+                "statistic": -1.9315539374695605,
+                "p_value": 0.31736579655926517,
+                "stationary_5pct": false
+              },
+              "gdp_ppp_percapita": {
+                "n_obs": 22,
+                "statistic": 0.798366753776224,
+                "p_value": 0.9916097585795982,
+                "stationary_5pct": false
+              }
+            },
+            "first_differences": {
+              "exports": {
+                "n_obs": 18,
+                "statistic": -4.0346743059452725,
+                "p_value": 0.0012394427129214507,
+                "stationary_5pct": true
+              },
+              "rd": {
+                "n_obs": 19,
+                "statistic": -1.8234810135942858,
+                "p_value": 0.3688679002048769,
+                "stationary_5pct": false
+              },
+              "gdp_per_capita": {
+                "n_obs": 21,
+                "statistic": -3.361262766906054,
+                "p_value": 0.012352471756508603,
+                "stationary_5pct": true
+              }
+            }
+          },
+          "warnings": [
+            "At least one first-differenced series remains non-stationary.",
+            "Residual autocorrelation remains detectable.",
+            "Small estimation sample; interpret inference cautiously."
+          ]
+        },
+        "dynamic_ar1": {
+          "status": "ok",
+          "country": "Finland",
+          "source_policy": "real_only",
+          "specification": "first_difference_dynamic_ar1",
+          "n_obs": 15,
+          "n_parameters": 9,
+          "df_resid": 6.0,
+          "year_start": 2009,
+          "year_end": 2023,
+          "fit_years": [
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023
+          ],
+          "predictors": [
+            "d_export_lag1",
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2",
+            "d_gdp_pc_1k",
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_nokia_2009_2014"
+          ],
+          "rd_lag_terms": [
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2"
+          ],
+          "break_terms": [
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_nokia_2009_2014"
+          ],
+          "provenance_counts": {
+            "hitech_exports_usd": {
+              "real": 19,
+              "extrapolated_lead": 3
+            },
+            "rd_pct_gdp": {
+              "real": 21,
+              "interpolated": 1
+            },
+            "gdp_ppp_percapita": {
+              "real": 22
+            }
+          },
+          "fit": {
+            "r_squared": 0.9840988581564243,
+            "adj_r_squared": 0.9628973356983234,
+            "aic": 20.415225223048655,
+            "bic": 26.787677032968546
+          },
+          "coefficients": [
+            {
+              "feature": "const",
+              "coef": -0.6762284354094359,
+              "se_ols": 0.36884581465249944,
+              "p_ols": 0.11644415955861757,
+              "se_hac1": 0.43292227094911623,
+              "p_hac1": 0.16931173745887562,
+              "se_hac2": 0.4098788376374827,
+              "p_hac2": 0.1500719007175318,
+              "ci95_hac1": [
+                -1.735551070819426,
+                0.38309420000055416
+              ]
+            },
+            {
+              "feature": "d_export_lag1",
+              "coef": 0.11693857900090925,
+              "se_ols": 0.0758556361104374,
+              "p_ols": 0.17410880404976403,
+              "se_hac1": 0.04092912901068073,
+              "p_hac1": 0.028911351542281537,
+              "se_hac2": 0.034788421980961576,
+              "p_hac2": 0.01520285079248352,
+              "ci95_hac1": [
+                0.01678860816763282,
+                0.21708854983418568
+              ]
+            },
+            {
+              "feature": "d_rd_lag0",
+              "coef": 2.760183118063873,
+              "se_ols": 1.390845513402374,
+              "p_ols": 0.0944283916652952,
+              "se_hac1": 1.2098853813643629,
+              "p_hac1": 0.0626827172222778,
+              "se_hac2": 1.1690322218383493,
+              "p_hac2": 0.05620081016993135,
+              "ci95_hac1": [
+                -0.2002997601236487,
+                5.720665996251395
+              ]
+            },
+            {
+              "feature": "d_rd_lag1",
+              "coef": 0.1721334590746122,
+              "se_ols": 1.5537930590303293,
+              "p_ols": 0.9154014350197316,
+              "se_hac1": 1.4582649240027756,
+              "p_hac1": 0.9098885495285847,
+              "se_hac2": 1.3879694046911792,
+              "p_hac2": 0.9053512741272505,
+              "ci95_hac1": [
+                -3.396112265576811,
+                3.740379183726035
+              ]
+            },
+            {
+              "feature": "d_rd_lag2",
+              "coef": -2.8423595178310928,
+              "se_ols": 1.1970216483384777,
+              "p_ols": 0.05517872172230479,
+              "se_hac1": 1.3696665787971023,
+              "p_hac1": 0.08328372918904738,
+              "se_hac2": 1.3181644199907268,
+              "p_hac2": 0.07445592545785955,
+              "ci95_hac1": [
+                -6.19381290160692,
+                0.5090938659447346
+              ]
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "coef": 0.19535718158153798,
+              "se_ols": 0.11281319056308552,
+              "p_ols": 0.13404190886231884,
+              "se_hac1": 0.13825724558419925,
+              "p_hac1": 0.20737151814618388,
+              "se_hac2": 0.12655030655030663,
+              "p_hac2": 0.1736052648815728,
+              "ci95_hac1": [
+                -0.14294611114510092,
+                0.5336604743081769
+              ]
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "coef": -8.241170387740974,
+              "se_ols": 0.9109892079785137,
+              "p_ols": 0.00010226284819361444,
+              "se_hac1": 0.7842394501755274,
+              "p_hac1": 4.362191883675584e-05,
+              "se_hac2": 0.7147148912096462,
+              "p_hac2": 2.5575281897228093e-05,
+              "ci95_hac1": [
+                -10.160135192510893,
+                -6.322205582971054
+              ]
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "coef": 0.5169248476719239,
+              "se_ols": 0.4015644117032563,
+              "p_ols": 0.24542189368075895,
+              "se_hac1": 0.4529772766032155,
+              "p_hac1": 0.29728961960051303,
+              "se_hac2": 0.296427233987348,
+              "p_hac2": 0.13180671511984243,
+              "ci95_hac1": [
+                -0.5914706187478611,
+                1.625320314091709
+              ]
+            },
+            {
+              "feature": "break_nokia_2009_2014",
+              "coef": 0.4599753264454779,
+              "se_ols": 0.3726753835581259,
+              "p_ols": 0.2632551329141331,
+              "se_hac1": 0.3320550807923019,
+              "p_hac1": 0.21528124209860655,
+              "se_hac2": 0.2527517115291611,
+              "p_hac2": 0.11864164294737313,
+              "ci95_hac1": [
+                -0.3525341859781089,
+                1.2724848388690648
+              ]
+            }
+          ],
+          "vif": [
+            {
+              "feature": "d_export_lag1",
+              "VIF": 2.268876647651761,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag0",
+              "VIF": 2.7100597725111113,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag1",
+              "VIF": 3.8338253650327796,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag2",
+              "VIF": 2.2810430466069844,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "VIF": 3.1532500111069024,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "VIF": 4.50473917183838,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "VIF": 1.6255447574691315,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_nokia_2009_2014",
+              "VIF": 2.907838779741498,
+              "is_infinite": false
+            }
+          ],
+          "joint_rd_test": {
+            "statistic": 10.281133200698374,
+            "p_value": 0.008850476327712208,
+            "df_num": 3,
+            "df_denom": 6.0
+          },
+          "residual_diagnostics": {
+            "durbin_watson": 2.924587250721457,
+            "ljung_box": {
+              "1": {
+                "statistic": 4.858963817619682,
+                "p_value": 0.027502849195985682
+              },
+              "2": {
+                "statistic": 5.667974969087909,
+                "p_value": 0.05877800935774712
+              }
+            }
+          },
+          "adf": {
+            "levels": {
+              "hitech_exports_usd": {
+                "n_obs": 19,
+                "statistic": -18.245003083502347,
+                "p_value": 2.350108844504224e-30,
+                "stationary_5pct": true
+              },
+              "rd_pct_gdp": {
+                "n_obs": 21,
+                "statistic": -1.9315539374695605,
+                "p_value": 0.31736579655926517,
+                "stationary_5pct": false
+              },
+              "gdp_ppp_percapita": {
+                "n_obs": 22,
+                "statistic": 0.798366753776224,
+                "p_value": 0.9916097585795982,
+                "stationary_5pct": false
+              }
+            },
+            "first_differences": {
+              "exports": {
+                "n_obs": 18,
+                "statistic": -4.0346743059452725,
+                "p_value": 0.0012394427129214507,
+                "stationary_5pct": true
+              },
+              "rd": {
+                "n_obs": 19,
+                "statistic": -1.8234810135942858,
+                "p_value": 0.3688679002048769,
+                "stationary_5pct": false
+              },
+              "gdp_per_capita": {
+                "n_obs": 21,
+                "statistic": -3.361262766906054,
+                "p_value": 0.012352471756508603,
+                "stationary_5pct": true
+              }
+            }
+          },
+          "warnings": [
+            "At least one first-differenced series remains non-stationary.",
+            "Residual autocorrelation remains detectable.",
+            "Small estimation sample; interpret inference cautiously."
+          ]
+        }
+      },
+      "all_available": {
+        "baseline": {
+          "status": "ok",
+          "country": "Finland",
+          "source_policy": "all_available",
+          "specification": "first_difference_baseline",
+          "n_obs": 19,
+          "n_parameters": 8,
+          "df_resid": 11.0,
+          "year_start": 2007,
+          "year_end": 2025,
+          "fit_years": [
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ],
+          "predictors": [
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2",
+            "d_gdp_pc_1k",
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_nokia_2009_2014"
+          ],
+          "rd_lag_terms": [
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2"
+          ],
+          "break_terms": [
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_nokia_2009_2014"
+          ],
+          "provenance_counts": {
+            "hitech_exports_usd": {
+              "real": 19,
+              "extrapolated_lead": 3
+            },
+            "rd_pct_gdp": {
+              "real": 21,
+              "interpolated": 1
+            },
+            "gdp_ppp_percapita": {
+              "real": 22
+            }
+          },
+          "fit": {
+            "r_squared": 0.6647210428783392,
+            "adj_r_squared": 0.4513617065281914,
+            "aic": 74.2818402867963,
+            "bic": 81.83735212012782
+          },
+          "coefficients": [
+            {
+              "feature": "const",
+              "coef": -1.1360013146911465,
+              "se_ols": 0.8958820787620585,
+              "p_ols": 0.23097034749511028,
+              "se_hac1": 0.6860894760183713,
+              "p_hac1": 0.12598920208586975,
+              "se_hac2": 0.6986908324935903,
+              "p_hac2": 0.13225145815580563,
+              "ci95_hac1": [
+                -2.64607406990263,
+                0.37407144052033714
+              ]
+            },
+            {
+              "feature": "d_rd_lag0",
+              "coef": 2.6578958324293898,
+              "se_ols": 4.888716454588504,
+              "p_ols": 0.5975080674796038,
+              "se_hac1": 2.016137302915189,
+              "p_hac1": 0.21419046884821707,
+              "se_hac2": 1.9245539859962488,
+              "p_hac2": 0.19467631422476733,
+              "ci95_hac1": [
+                -1.7795924519941226,
+                7.095384116852902
+              ]
+            },
+            {
+              "feature": "d_rd_lag1",
+              "coef": -6.5459597938756575,
+              "se_ols": 4.3586574093657955,
+              "p_ols": 0.16129145393501393,
+              "se_hac1": 4.887200268487993,
+              "p_hac1": 0.20745471799270343,
+              "se_hac2": 4.894772472095161,
+              "p_hac2": 0.20810839926112795,
+              "ci95_hac1": [
+                -17.3026150592136,
+                4.210695471462286
+              ]
+            },
+            {
+              "feature": "d_rd_lag2",
+              "coef": 0.9328572415087341,
+              "se_ols": 3.7615198798972376,
+              "p_ols": 0.8087029823740621,
+              "se_hac1": 3.485448875235828,
+              "p_hac1": 0.7939258170967712,
+              "se_hac2": 3.736877361109093,
+              "p_hac2": 0.8074696317938544,
+              "ci95_hac1": [
+                -6.738564009143418,
+                8.604278492160885
+              ]
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "coef": 0.5485035580776609,
+              "se_ols": 0.3024558138577643,
+              "p_ols": 0.09710146430230623,
+              "se_hac1": 0.33627586076044436,
+              "p_hac1": 0.13113904648096186,
+              "se_hac2": 0.3445352346023762,
+              "p_hac2": 0.1396895984598857,
+              "ci95_hac1": [
+                -0.19163462115311936,
+                1.2886417373084411
+              ]
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "coef": -2.030327030585716,
+              "se_ols": 1.6262618394471435,
+              "p_ols": 0.23778017487149225,
+              "se_hac1": 2.1002144645727534,
+              "p_hac1": 0.35445614562146266,
+              "se_hac2": 1.8708591285448608,
+              "p_hac2": 0.30102761054279153,
+              "ci95_hac1": [
+                -6.652867900120153,
+                2.5922138389487213
+              ]
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "coef": 0.5820489276602774,
+              "se_ols": 1.2400312715847348,
+              "p_ols": 0.6479628215069747,
+              "se_hac1": 0.40111442340551756,
+              "p_hac1": 0.17467138220600417,
+              "se_hac2": 0.3743754004864585,
+              "p_hac2": 0.14829561976342992,
+              "ci95_hac1": [
+                -0.3007979657539811,
+                1.4648958210745358
+              ]
+            },
+            {
+              "feature": "break_nokia_2009_2014",
+              "coef": -0.5315743120851759,
+              "se_ols": 1.090008432887888,
+              "p_ols": 0.6353514866555051,
+              "se_hac1": 0.8017057095840003,
+              "p_hac1": 0.520948155981171,
+              "se_hac2": 0.8670056791212549,
+              "p_hac2": 0.5522660264101227,
+              "ci95_hac1": [
+                -2.2961166816402976,
+                1.232968057469946
+              ]
+            }
+          ],
+          "vif": [
+            {
+              "feature": "d_rd_lag0",
+              "VIF": 3.2723341962577184,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag1",
+              "VIF": 2.575748854674573,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag2",
+              "VIF": 1.9001221359251181,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "VIF": 1.9768309741903074,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "VIF": 2.1778925505650633,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "VIF": 1.2662538586439331,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_nokia_2009_2014",
+              "VIF": 2.24455839296045,
+              "is_infinite": false
+            }
+          ],
+          "joint_rd_test": {
+            "statistic": 1.188155162919837,
+            "p_value": 0.35899308816768666,
+            "df_num": 3,
+            "df_denom": 11.0
+          },
+          "residual_diagnostics": {
+            "durbin_watson": 2.5908761181195277,
+            "ljung_box": {
+              "1": {
+                "statistic": 2.169313206209077,
+                "p_value": 0.1407890985677925
+              },
+              "2": {
+                "statistic": 2.1774851587724786,
+                "p_value": 0.3366395251651064
+              }
+            }
+          },
+          "adf": {
+            "levels": {
+              "hitech_exports_usd": {
+                "n_obs": 22,
+                "statistic": -1.345367338353961,
+                "p_value": 0.6081697751203442,
+                "stationary_5pct": false
+              },
+              "rd_pct_gdp": {
+                "n_obs": 22,
+                "statistic": -1.9317676617124038,
+                "p_value": 0.3172672950126918,
+                "stationary_5pct": false
+              },
+              "gdp_ppp_percapita": {
+                "n_obs": 22,
+                "statistic": 0.798366753776224,
+                "p_value": 0.9916097585795982,
+                "stationary_5pct": false
+              }
+            },
+            "first_differences": {
+              "exports": {
+                "n_obs": 21,
+                "statistic": -3.9684561475516835,
+                "p_value": 0.0015849957122078138,
+                "stationary_5pct": true
+              },
+              "rd": {
+                "n_obs": 21,
+                "statistic": -2.022862723602107,
+                "p_value": 0.2766394260370845,
+                "stationary_5pct": false
+              },
+              "gdp_per_capita": {
+                "n_obs": 21,
+                "statistic": -3.361262766906054,
+                "p_value": 0.012352471756508603,
+                "stationary_5pct": true
+              }
+            }
+          },
+          "warnings": [
+            "At least one first-differenced series remains non-stationary."
+          ]
+        },
+        "dynamic_ar1": {
+          "status": "ok",
+          "country": "Finland",
+          "source_policy": "all_available",
+          "specification": "first_difference_dynamic_ar1",
+          "n_obs": 19,
+          "n_parameters": 9,
+          "df_resid": 10.0,
+          "year_start": 2007,
+          "year_end": 2025,
+          "fit_years": [
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025
+          ],
+          "predictors": [
+            "d_export_lag1",
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2",
+            "d_gdp_pc_1k",
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_nokia_2009_2014"
+          ],
+          "rd_lag_terms": [
+            "d_rd_lag0",
+            "d_rd_lag1",
+            "d_rd_lag2"
+          ],
+          "break_terms": [
+            "break_gfc_2008_2009",
+            "break_covid_2020_2021",
+            "break_nokia_2009_2014"
+          ],
+          "provenance_counts": {
+            "hitech_exports_usd": {
+              "real": 19,
+              "extrapolated_lead": 3
+            },
+            "rd_pct_gdp": {
+              "real": 21,
+              "interpolated": 1
+            },
+            "gdp_ppp_percapita": {
+              "real": 22
+            }
+          },
+          "fit": {
+            "r_squared": 0.6794279264847948,
+            "adj_r_squared": 0.4229702676726306,
+            "aic": 75.42958077649337,
+            "bic": 83.92953158899132
+          },
+          "coefficients": [
+            {
+              "feature": "const",
+              "coef": -1.194517040972596,
+              "se_ols": 0.9228229825816775,
+              "p_ols": 0.22461309099514912,
+              "se_hac1": 0.7542849401566901,
+              "p_hac1": 0.1443577463338103,
+              "se_hac2": 0.7765363166022696,
+              "p_hac2": 0.1550028473405978,
+              "ci95_hac1": [
+                -2.875168621603859,
+                0.48613453965866693
+              ]
+            },
+            {
+              "feature": "d_export_lag1",
+              "coef": -0.16241319968518475,
+              "se_ols": 0.2397860082079829,
+              "p_ols": 0.5135634390736825,
+              "se_hac1": 0.2559429308296627,
+              "p_hac1": 0.5399554652169326,
+              "se_hac2": 0.2639140673806017,
+              "p_hac2": 0.5520366080205935,
+              "ci95_hac1": [
+                -0.7326895877579916,
+                0.40786318838762214
+              ]
+            },
+            {
+              "feature": "d_rd_lag0",
+              "coef": 2.615480029793011,
+              "se_ols": 5.014004982179169,
+              "p_ols": 0.6132812061581147,
+              "se_hac1": 2.225486940033734,
+              "p_hac1": 0.2671224899039056,
+              "se_hac2": 2.0534567240325976,
+              "p_hac2": 0.231578559974494,
+              "ci95_hac1": [
+                -2.343213885884199,
+                7.574173945470221
+              ]
+            },
+            {
+              "feature": "d_rd_lag1",
+              "coef": -6.983349304519893,
+              "se_ols": 4.516416765110086,
+              "p_ols": 0.1530891087970925,
+              "se_hac1": 5.875838409979045,
+              "p_hac1": 0.2621003795569528,
+              "se_hac2": 6.109446293878286,
+              "p_hac2": 0.279648425874201,
+              "ci95_hac1": [
+                -20.075533153787458,
+                6.10883454474767
+              ]
+            },
+            {
+              "feature": "d_rd_lag2",
+              "coef": 0.36401834648347914,
+              "se_ols": 3.947979824191289,
+              "p_ols": 0.9283571870363089,
+              "se_hac1": 3.273426133389962,
+              "p_hac1": 0.913654849384432,
+              "se_hac2": 3.410070599194197,
+              "p_hac2": 0.9171000507453212,
+              "ci95_hac1": [
+                -6.929629600429898,
+                7.657666293396856
+              ]
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "coef": 0.5580529504766698,
+              "se_ols": 0.31050323381550904,
+              "p_ols": 0.10250977949750492,
+              "se_hac1": 0.3298397720188101,
+              "p_hac1": 0.12154054126795305,
+              "se_hac2": 0.34176541076991657,
+              "p_hac2": 0.1335492050859211,
+              "ci95_hac1": [
+                -0.17687586048873605,
+                1.2929817614420758
+              ]
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "coef": -1.581292175146573,
+              "se_ols": 1.7947411228912125,
+              "p_ols": 0.39896119932884205,
+              "se_hac1": 2.3788900936104884,
+              "p_hac1": 0.5212638490087675,
+              "se_hac2": 2.292685980419975,
+              "p_hac2": 0.5060651130868195,
+              "ci95_hac1": [
+                -6.881789617325366,
+                3.71920526703222
+              ]
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "coef": 0.6690361001611865,
+              "se_ols": 1.2781800759233684,
+              "p_ols": 0.6120774970067686,
+              "se_hac1": 0.5019570030666031,
+              "p_hac1": 0.21214940090444254,
+              "se_hac2": 0.486330660336838,
+              "p_hac2": 0.19894835574578834,
+              "ci95_hac1": [
+                -0.44939380039810495,
+                1.7874660007204781
+              ]
+            },
+            {
+              "feature": "break_nokia_2009_2014",
+              "coef": -0.8499308414155244,
+              "se_ols": 1.2126503883726378,
+              "p_ols": 0.49935717829125853,
+              "se_hac1": 1.2363369348548585,
+              "p_hac1": 0.5074239074277102,
+              "se_hac2": 1.3803365224246027,
+              "p_hac2": 0.5518210052053492,
+              "ci95_hac1": [
+                -3.6046612001112575,
+                1.9047995172802086
+              ]
+            }
+          ],
+          "vif": [
+            {
+              "feature": "d_export_lag1",
+              "VIF": 1.8405623187074291,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag0",
+              "VIF": 3.2728447204050006,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag1",
+              "VIF": 2.629504951764781,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_rd_lag2",
+              "VIF": 1.990180969810809,
+              "is_infinite": false
+            },
+            {
+              "feature": "d_gdp_pc_1k",
+              "VIF": 1.980915015241069,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_gfc_2008_2009",
+              "VIF": 2.522011485742108,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_covid_2020_2021",
+              "VIF": 1.2791678024449076,
+              "is_infinite": false
+            },
+            {
+              "feature": "break_nokia_2009_2014",
+              "VIF": 2.6413766743004268,
+              "is_infinite": false
+            }
+          ],
+          "joint_rd_test": {
+            "statistic": 0.9903380233765448,
+            "p_value": 0.4362607427372498,
+            "df_num": 3,
+            "df_denom": 10.0
+          },
+          "residual_diagnostics": {
+            "durbin_watson": 2.2220588810849846,
+            "ljung_box": {
+              "1": {
+                "statistic": 0.409590072095499,
+                "p_value": 0.5221776419086605
+              },
+              "2": {
+                "statistic": 1.184956900872312,
+                "p_value": 0.5529551131659001
+              }
+            }
+          },
+          "adf": {
+            "levels": {
+              "hitech_exports_usd": {
+                "n_obs": 22,
+                "statistic": -1.345367338353961,
+                "p_value": 0.6081697751203442,
+                "stationary_5pct": false
+              },
+              "rd_pct_gdp": {
+                "n_obs": 22,
+                "statistic": -1.9317676617124038,
+                "p_value": 0.3172672950126918,
+                "stationary_5pct": false
+              },
+              "gdp_ppp_percapita": {
+                "n_obs": 22,
+                "statistic": 0.798366753776224,
+                "p_value": 0.9916097585795982,
+                "stationary_5pct": false
+              }
+            },
+            "first_differences": {
+              "exports": {
+                "n_obs": 21,
+                "statistic": -3.9684561475516835,
+                "p_value": 0.0015849957122078138,
+                "stationary_5pct": true
+              },
+              "rd": {
+                "n_obs": 21,
+                "statistic": -2.022862723602107,
+                "p_value": 0.2766394260370845,
+                "stationary_5pct": false
+              },
+              "gdp_per_capita": {
+                "n_obs": 21,
+                "statistic": -3.361262766906054,
+                "p_value": 0.012352471756508603,
+                "stationary_5pct": true
+              }
+            }
+          },
+          "warnings": [
+            "At least one first-differenced series remains non-stationary."
+          ]
+        }
+      }
+    }
+  }
+}
