@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-11-19T19:24:43.311300+00:00",
+    "generated_at": "2026-12-18T08:30:59.886353+00:00",
     "model": "hitech_exports_usd ~ Σ rd_pct_gdp_{t-L} + gdp_ppp_percapita",
     "n_lags": 5,
     "control": "gdp_ppp_percapita",

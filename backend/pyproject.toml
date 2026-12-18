@@ -13,6 +13,7 @@ dependencies = [
     # uvloop has no Windows build — keep it POSIX-only so `uv sync` works everywhere.
     "granian[uvloop]>=2.8.8; sys_platform != 'win32'",
     "nbformat>=5.11.1",
+    "notebook>=7.7.0",
     "openai>=3.52.0",
     "openpyxl>=3.1.5",
     "pandas>=3.1.1",

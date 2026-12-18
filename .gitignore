@@ -34,3 +34,4 @@ images/
 
 # Logs
 *.log
+notebooks/01_data_preparation.html

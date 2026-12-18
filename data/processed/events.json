@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-11-19T19:46:32.449904+00:00",
+    "generated_at": "2026-12-18T08:31:00.015790+00:00",
     "schema_version": 1,
     "note": "Chart annotations. Frontend filters by `features` array and `countries` array before rendering. Range events (start != end) render as vrect bands; point events as vline."
   },
