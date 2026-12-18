@@ -21,6 +21,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { CoefRow, FitStats, RemovalStep, VifEntry } from "@/data/results";
+import { useI18n } from "@/i18n";
 import { pVal, sci } from "@/lib/format";
 import { effectLabel, prettyFeature, type EffectTarget } from "@/lib/labels";
 import { cn } from "@/lib/utils";
@@ -56,11 +57,12 @@ export function AnalysisHero({
   ask: string;
 }) {
   const { openChat } = useChatDock();
+  const { t } = useI18n();
   return (
     <header className="rise space-y-4">
       <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
         <Sigma className="size-3.5 text-violet" aria-hidden />
-        Analysis {index}
+        {t("Analysis {i}", { i: index })}
       </div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <h1 className="max-w-2xl text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -68,7 +70,7 @@ export function AnalysisHero({
         </h1>
         <Button variant="outline" size="sm" onClick={() => openChat(ask)}>
           <Sparkles className="size-4 text-gold" aria-hidden />
-          Ask about this model
+          {t("Ask about this model")}
         </Button>
       </div>
       <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
@@ -99,6 +101,7 @@ function fitTone(key: string, value: number): "ok" | "warn" | "bad" {
 }
 
 export function FitChips({ fit, n }: { fit: FitStats; n: number }) {
+  const { t } = useI18n();
   const items: {
     key: string;
     label: string;
@@ -108,54 +111,60 @@ export function FitChips({ fit, n }: { fit: FitStats; n: number }) {
   }[] = [
     {
       key: "n",
-      label: "N",
+      label: t("N"),
       value: String(n),
       raw: n,
-      hint: "Annual observations in the fit.",
+      hint: t("Annual observations in the fit."),
     },
     {
       key: "r_squared",
-      label: "R²",
+      label: t("R²"),
       value: fit.r_squared.toFixed(3),
       raw: fit.r_squared,
-      hint: "Share of variance explained — trending levels inflate this.",
+      hint: t("Share of variance explained — trending levels inflate this."),
     },
     {
       key: "adj_r_squared",
-      label: "Adj. R²",
+      label: t("Adj. R²"),
       value: fit.adj_r_squared.toFixed(3),
       raw: fit.adj_r_squared,
-      hint: "Degrees-of-freedom-adjusted fit. Negative means worse than a mean-only model after the penalty.",
+      hint: t(
+        "Degrees-of-freedom-adjusted fit. Negative means worse than a mean-only model after the penalty.",
+      ),
     },
     {
       key: "dw",
-      label: "Durbin–Watson",
+      label: t("Durbin–Watson"),
       value: fit.dw.toFixed(2),
       raw: fit.dw,
-      hint: "≈2 is clean; <1.5 suggests positive residual autocorrelation (p-values optimistic).",
+      hint: t(
+        "≈2 is clean; <1.5 suggests positive residual autocorrelation (p-values optimistic).",
+      ),
     },
     {
       key: "aic",
-      label: "AIC",
+      label: t("AIC"),
       value: fit.aic.toFixed(1),
       raw: fit.aic,
-      hint: "Comparable only between models on the same target series.",
+      hint: t("Comparable only between models on the same target series."),
     },
     {
       key: "omnibus_p",
-      label: "Omnibus p",
+      label: t("Omnibus p"),
       value: pVal(fit.omnibus_p),
       raw: fit.omnibus_p,
-      hint: "Residual normality check; <0.05 flags non-normal residuals.",
+      hint: t("Residual normality check; <0.05 flags non-normal residuals."),
     },
   ];
   if (fit.f_pvalue !== undefined) {
     items.splice(3, 0, {
       key: "f_pvalue",
-      label: "F-test p",
+      label: t("F-test p"),
       value: pVal(fit.f_pvalue),
       raw: fit.f_pvalue,
-      hint: "Joint significance of all predictors. >0.05: the model as a whole is not significant.",
+      hint: t(
+        "Joint significance of all predictors. >0.05: the model as a whole is not significant.",
+      ),
     });
   }
   return (
@@ -202,19 +211,22 @@ export function FitChips({ fit, n }: { fit: FitStats; n: number }) {
 }
 
 export function SigBadge({ row }: { row: CoefRow }) {
+  const { t } = useI18n();
   if (row.sig5_hc3)
     return (
       <Badge className="bg-italy/15 text-italy hover:bg-italy/15">
-        sig. 5%
+        {t("sig. 5%")}
       </Badge>
     );
   if (row.p_hc3 < 0.1)
     return (
-      <Badge className="bg-gold/15 text-gold hover:bg-gold/15">10% only</Badge>
+      <Badge className="bg-gold/15 text-gold hover:bg-gold/15">
+        {t("10% only")}
+      </Badge>
     );
   return (
     <Badge variant="outline" className="text-muted-foreground">
-      n.s.
+      {t("n.s.")}
     </Badge>
   );
 }
@@ -228,27 +240,28 @@ export function CoefTable({
   target: EffectTarget;
   caption?: string;
 }) {
+  const { t, lang } = useI18n();
   return (
     <div className="overflow-x-auto rounded-lg border border-border">
       <Table>
         {caption && (
-          <caption className="border-b border-border bg-muted/40 px-3 py-2 text-left text-xs text-muted-foreground">
+          <caption className="border-b border-border bg-muted/40 px-3 py-2 text-start text-xs text-muted-foreground">
             {caption}
           </caption>
         )}
         <TableHeader>
           <TableRow>
-            <TableHead>Predictor</TableHead>
-            <TableHead className="text-right">β</TableHead>
-            <TableHead className="text-right">HC3 SE</TableHead>
-            <TableHead className="text-right">p (HC3)</TableHead>
-            <TableHead>Significance</TableHead>
-            <TableHead>Conditional association</TableHead>
+            <TableHead>{t("Predictor")}</TableHead>
+            <TableHead className="text-end">{t("β")}</TableHead>
+            <TableHead className="text-end">{t("HC3 SE")}</TableHead>
+            <TableHead className="text-end">{t("p (HC3)")}</TableHead>
+            <TableHead>{t("Significance")}</TableHead>
+            <TableHead>{t("Conditional association")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map((r) => {
-            const effect = effectLabel(r.feature, r.coef, target);
+            const effect = effectLabel(r.feature, r.coef, target, lang);
             const isConst = r.feature === "const";
             return (
               <TableRow
@@ -256,15 +269,15 @@ export function CoefTable({
                 className={cn(isConst && "text-muted-foreground")}
               >
                 <TableCell className="font-medium">
-                  {prettyFeature(r.feature)}
+                  {prettyFeature(r.feature, lang)}
                 </TableCell>
-                <TableCell className="text-right font-mono text-xs tabular">
+                <TableCell className="text-end font-mono text-xs tabular">
                   {sci(r.coef)}
                 </TableCell>
-                <TableCell className="text-right font-mono text-xs tabular">
+                <TableCell className="text-end font-mono text-xs tabular">
                   {sci(r.se_hc3)}
                 </TableCell>
-                <TableCell className="text-right font-mono text-xs tabular">
+                <TableCell className="text-end font-mono text-xs tabular">
                   {pVal(r.p_hc3)}
                 </TableCell>
                 <TableCell>
@@ -277,8 +290,8 @@ export function CoefTable({
                 <TableCell className="text-xs text-muted-foreground">
                   {effect ?? "—"}
                   {r.feature === "gini_index" && target !== "gii" && (
-                    <span className="ml-1 text-gold">
-                      (fragile: ±1.5-pt range)
+                    <span className="ms-1 text-gold">
+                      {t("(fragile: ±1.5-pt range)")}
                     </span>
                   )}
                 </TableCell>
@@ -302,87 +315,93 @@ export function VifBars({
   accent: string;
   threshold?: number;
 }) {
+  const { lang } = useI18n();
   const data = entries.map((e) => ({
-    name: prettyFeature(e.feature),
+    name: prettyFeature(e.feature, lang),
     vif: e.VIF,
     dropped: dropped.has(e.feature),
   }));
   const max = Math.max(...entries.map((e) => e.VIF), threshold);
   return (
-    <ChartContainer
-      config={{ vif: { label: "VIF", color: accent } }}
-      height={data.length * 32 + 42}
-    >
-      <BarChart
-        data={data}
-        layout="vertical"
-        margin={{ top: 14, right: 44, bottom: 0, left: 8 }}
+    <div className="chart-ltr">
+      <ChartContainer
+        config={{ vif: { label: "VIF", color: accent } }}
+        height={data.length * 32 + 42}
       >
-        <XAxis
-          type="number"
-          domain={[0, Math.ceil(max * 1.12)]}
-          tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
-          tickLine={false}
-          axisLine={false}
-        />
-        <YAxis
-          type="category"
-          dataKey="name"
-          width={168}
-          tick={{ fill: "var(--muted-foreground)", fontSize: 10.5 }}
-          tickLine={false}
-          axisLine={false}
-        />
-        <ReferenceLine
-          x={threshold}
-          stroke="var(--gold)"
-          strokeDasharray="4 3"
-          label={{
-            value: `VIF ${threshold}`,
-            position: "top",
-            fill: "var(--gold)",
-            fontSize: 10,
-          }}
-        />
-        <ChartTooltip
-          cursor={{ fill: "var(--muted)", fillOpacity: 0.35 }}
-          content={<ChartTooltipContent formatter={(v) => v.toFixed(2)} />}
-        />
-        <Bar
-          dataKey="vif"
-          name="VIF"
-          radius={[0, 5, 5, 0]}
-          isAnimationActive={false}
+        <BarChart
+          data={data}
+          layout="vertical"
+          margin={{ top: 14, right: 44, bottom: 0, left: 8 }}
         >
-          {data.map((d) => (
-            <Cell
-              key={d.name}
-              fill={
-                d.dropped
-                  ? "var(--rose)"
-                  : d.vif > threshold
-                    ? "var(--gold)"
-                    : accent
-              }
-              fillOpacity={d.dropped ? 0.85 : 0.9}
-            />
-          ))}
-          <LabelList
-            dataKey="vif"
-            position="right"
-            formatter={(v: number) => v.toFixed(1)}
-            style={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+          <XAxis
+            type="number"
+            domain={[0, Math.ceil(max * 1.12)]}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+            tickLine={false}
+            axisLine={false}
           />
-        </Bar>
-      </BarChart>
-    </ChartContainer>
+          <YAxis
+            type="category"
+            dataKey="name"
+            width={168}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 10.5 }}
+            tickLine={false}
+            axisLine={false}
+          />
+          <ReferenceLine
+            x={threshold}
+            stroke="var(--gold)"
+            strokeDasharray="4 3"
+            label={{
+              value: `VIF ${threshold}`,
+              position: "top",
+              fill: "var(--gold)",
+              fontSize: 10,
+            }}
+          />
+          <ChartTooltip
+            cursor={{ fill: "var(--muted)", fillOpacity: 0.35 }}
+            content={<ChartTooltipContent formatter={(v) => v.toFixed(2)} />}
+          />
+          <Bar
+            dataKey="vif"
+            name="VIF"
+            radius={[0, 5, 5, 0]}
+            isAnimationActive={false}
+          >
+            {data.map((d) => (
+              <Cell
+                key={d.name}
+                fill={
+                  d.dropped
+                    ? "var(--rose)"
+                    : d.vif > threshold
+                      ? "var(--gold)"
+                      : accent
+                }
+                fillOpacity={d.dropped ? 0.85 : 0.9}
+              />
+            ))}
+            <LabelList
+              dataKey="vif"
+              position="right"
+              formatter={(v: number) => v.toFixed(1)}
+              style={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+            />
+          </Bar>
+        </BarChart>
+      </ChartContainer>
+    </div>
   );
 }
 
 export function RemovalTrail({ steps }: { steps: RemovalStep[] }) {
+  const { t, lang } = useI18n();
   if (steps.length === 0)
     return (
-      <p className="text-xs text-muted-foreground">No eliminations needed.</p>
+      <p className="text-xs text-muted-foreground">
+        {t("No eliminations needed.")}
+      </p>
     );
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -390,13 +409,13 @@ export function RemovalTrail({ steps }: { steps: RemovalStep[] }) {
         <div key={s.iteration} className="flex items-center gap-2">
           {i > 0 && (
             <ArrowRight
-              className="size-3.5 text-muted-foreground"
+              className="size-3.5 text-muted-foreground rtl:rotate-180"
               aria-hidden
             />
           )}
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-rose/40 bg-rose/10 px-2.5 py-1 text-xs">
             <span className="font-medium text-rose">
-              {prettyFeature(s.dropped)}
+              {prettyFeature(s.dropped, lang)}
             </span>
             <span className="text-muted-foreground tabular">
               VIF {s.vif.toFixed(1)}
@@ -404,27 +423,31 @@ export function RemovalTrail({ steps }: { steps: RemovalStep[] }) {
           </span>
         </div>
       ))}
-      <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden />
+      <ArrowRight
+        className="size-3.5 text-muted-foreground rtl:rotate-180"
+        aria-hidden
+      />
       <span className="rounded-lg border border-italy/40 bg-italy/10 px-2.5 py-1 text-xs font-medium text-italy">
-        all remaining ≤ 5
+        {t("all remaining ≤ 5")}
       </span>
     </div>
   );
 }
 
 export function CaveatCard({
-  title = "Read with care",
+  title,
   items,
 }: {
   title?: string;
   items: string[];
 }) {
+  const { t } = useI18n();
   return (
     <Card className="border-gold/40 bg-gold/5">
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-sm text-gold">
           <AlertTriangle className="size-4" aria-hidden />
-          {title}
+          {title ?? t("Read with care")}
         </CardTitle>
       </CardHeader>
       <CardContent>

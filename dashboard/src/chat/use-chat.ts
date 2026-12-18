@@ -1,5 +1,6 @@
 import { apiUrl } from "@/lib/api";
 import { uid } from "@/lib/format";
+import { useI18n } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -7,7 +8,6 @@ export interface SourceRef {
   source: string;
   score: number;
 }
-
 export interface ChatMsg {
   id: string;
   role: "user" | "assistant";
@@ -17,7 +17,6 @@ export interface ChatMsg {
   stopped?: boolean;
   error?: string;
 }
-
 export type CountryFilter = "both" | "Italy" | "Finland";
 export type AnalysisFilter = "all" | "vif" | "dlm" | "gii" | "data";
 
@@ -40,14 +39,8 @@ interface HistoryResponse {
   messages: { role: string; content: string }[];
 }
 
-/**
- * Chat state against the FastAPI backend:
- * - persistent session_id (localStorage) → backend memory
- * - history rehydration via GET /chat/{id}
- * - AI SDK Data Stream v1 parsing over fetch (0: text, 2: data, 3: error, d: finish)
- * - reset = DELETE /chat/{id} + fresh UUID on both sides
- */
 export function useChat(open: boolean) {
+  const { t, lang } = useI18n();
   const [sessionId, setSessionId] = useState<string>(loadSession);
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [sending, setSending] = useState(false);
@@ -113,10 +106,8 @@ export function useChat(open: boolean) {
       };
       setMessages((prev) => [...prev, userMsg, assistant]);
       setSending(true);
-
       const controller = new AbortController();
       abortRef.current = controller;
-
       try {
         const res = await fetch(apiUrl("/chat/stream"), {
           method: "POST",
@@ -126,16 +117,15 @@ export function useChat(open: boolean) {
             message: trimmed,
             country_filter: country === "both" ? null : country,
             analysis_filter: analysis,
+            language: lang,
           }),
           signal: controller.signal,
         });
         if (!res.ok || !res.body)
-          throw new Error(`Backend returned HTTP ${res.status}`);
-
+          throw new Error(t("Backend returned HTTP {s}", { s: res.status }));
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let buf = "";
-
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
@@ -157,17 +147,15 @@ export function useChat(open: boolean) {
                   if (item && typeof item === "object" && "retrieved" in item) {
                     const retrieved = (item as { retrieved: SourceRef[] })
                       .retrieved;
-                    if (Array.isArray(retrieved)) {
+                    if (Array.isArray(retrieved))
                       patch(aid, (m) => ({ ...m, sources: retrieved }));
-                    }
                   }
                 }
               } else if (code === "3") {
                 patch(aid, (m) => ({ ...m, error: String(parsed) }));
               }
-              // "d:" finish frame → handled by loop end / finally
             } catch {
-              /* partial frame — ignore */
+              /* partial frame */
             }
           }
         }
@@ -180,7 +168,9 @@ export function useChat(open: boolean) {
             ...m,
             error:
               e.message ||
-              "Could not reach the backend. Is FastAPI running on 127.0.0.1:9123?",
+              t(
+                "Could not reach the backend. Is FastAPI running on 127.0.0.1:9123?",
+              ),
           }));
         }
       } finally {
@@ -189,7 +179,7 @@ export function useChat(open: boolean) {
         abortRef.current = null;
       }
     },
-    [sending, sessionId, country, analysis, patch],
+    [sending, sessionId, country, analysis, patch, lang, t],
   );
 
   const stop = useCallback(() => {
@@ -201,7 +191,7 @@ export function useChat(open: boolean) {
     try {
       await fetch(apiUrl(`/chat/${sessionId}`), { method: "DELETE" });
     } catch {
-      /* backend offline — reset locally anyway */
+      /* offline */
     }
     const fresh = uid();
     try {

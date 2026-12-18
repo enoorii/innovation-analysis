@@ -26,12 +26,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  eventsActiveAt,
-  eventsFor,
-  SHORT_EVENT_LABEL,
-  type ShockEvent,
-} from "@/data/events";
+import { eventsActiveAt, eventsFor, type ShockEvent } from "@/data/events";
 import type { MetricDef } from "@/data/metrics";
 import {
   COUNTRIES,
@@ -43,6 +38,8 @@ import {
   type Country,
   type Prov,
 } from "@/data/series";
+import { useI18n } from "@/i18n";
+import { countryName, useAtlasData } from "@/i18n/localized";
 import { downloadCsv, downloadSvg } from "@/lib/export";
 import { axisValue, fmt1, formatValue, signedPct } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -71,13 +68,10 @@ interface Row {
   italyProv: Prov;
   finlandProv: Prov;
 }
-
-const MODE_LABEL: Record<Mode, string> = {
-  absolute: "Absolute",
-  perMillion: "Per million",
-  perCapita: "Per person",
-  index: "Index = 100",
-};
+interface Range {
+  s: number;
+  e: number;
+}
 
 function transform(
   values: (number | null)[],
@@ -97,25 +91,6 @@ function transform(
   });
 }
 
-function fmtMode(metric: MetricDef, mode: Mode, v: number): string {
-  if (mode === "index") return fmt1(v);
-  if (mode === "perMillion") return `${fmt1(v)} /M`;
-  if (mode === "perCapita") return `$${fmt1(v)}`;
-  return formatValue(metric.kind, v);
-}
-
-function axisMode(metric: MetricDef, mode: Mode, v: number): string {
-  if (mode === "index") return String(Math.round(v));
-  if (mode === "perMillion") return fmt1(v);
-  if (mode === "perCapita") return `$${Math.round(v)}`;
-  return axisValue(metric.kind, v);
-}
-
-interface Range {
-  s: number;
-  e: number;
-}
-
 export function MetricExplorer({
   metric,
   focusEvent,
@@ -123,17 +98,17 @@ export function MetricExplorer({
   metric: MetricDef;
   focusEvent?: ShockEvent;
 }) {
+  const { t, lang } = useI18n();
+  const { events: locEvents } = useAtlasData();
   const gid = useId().replace(/:/g, "");
   const chartRef = useRef<HTMLDivElement>(null);
   const last = YEARS.length - 1;
-
   const initialRange: Range = focusEvent
     ? {
         s: Math.max(0, focusEvent.start - FIRST_YEAR - 1),
         e: Math.min(last, focusEvent.end - FIRST_YEAR + 1),
       }
     : { s: 0, e: last };
-
   const [visible, setVisible] = useState<Record<Country, boolean>>({
     Italy: true,
     Finland: true,
@@ -147,8 +122,26 @@ export function MetricExplorer({
   const [dashFI, setDashFI] = useState(false);
   const [range, setRange] = useState<Range>(initialRange);
   const [chartKey, setChartKey] = useState(0);
-
   const activeCountries = COUNTRIES.filter((c) => visible[c]);
+
+  const MODE_LABEL: Record<Mode, string> = {
+    absolute: t("Absolute"),
+    perMillion: t("Per million"),
+    perCapita: t("Per person"),
+    index: t("Index = 100"),
+  };
+  const fmtMode = (m: MetricDef, md: Mode, v: number): string => {
+    if (md === "index") return fmt1(v);
+    if (md === "perMillion") return `${fmt1(v)} /M`;
+    if (md === "perCapita") return `$${fmt1(v)}`;
+    return formatValue(m.kind, v);
+  };
+  const axisMode = (m: MetricDef, md: Mode, v: number): string => {
+    if (md === "index") return String(Math.round(v));
+    if (md === "perMillion") return fmt1(v);
+    if (md === "perCapita") return `$${Math.round(v)}`;
+    return axisValue(m.kind, v);
+  };
 
   const rows = useMemo<Row[]>(() => {
     const perCountry = COUNTRIES.map((c) => {
@@ -190,6 +183,10 @@ export function MetricExplorer({
     () => eventsFor(metric.eventFeatures, activeCountries),
     [metric.eventFeatures, visible],
   );
+  const shortOf = (id: string, fallback: string) =>
+    locEvents.find((e) => e.id === id)?.short ?? fallback;
+  const labelOf = (id: string, fallback: string) =>
+    locEvents.find((e) => e.id === id)?.label ?? fallback;
 
   const modeOptions: { value: Mode; label: string; title?: string }[] = [
     { value: "absolute", label: MODE_LABEL.absolute },
@@ -202,23 +199,21 @@ export function MetricExplorer({
     {
       value: "index",
       label: MODE_LABEL.index,
-      title: "First observed year per country = 100",
+      title: t("First observed year per country = 100"),
     },
   ];
 
   function toggleCountry(c: Country) {
     setVisible((v) => {
       const next = { ...v, [c]: !v[c] };
-      if (!next.Italy && !next.Finland) return v; // keep at least one
+      if (!next.Italy && !next.Finland) return v;
       return next;
     });
   }
-
   function applyRange(s: number, e: number) {
     setRange({ s: Math.max(0, s), e: Math.min(last, e) });
     setChartKey((k) => k + 1);
   }
-
   function reset() {
     setVisible({ Italy: true, Finland: true });
     setMode("absolute");
@@ -230,7 +225,6 @@ export function MetricExplorer({
     setDashFI(false);
     applyRange(0, last);
   }
-
   function exportCsv() {
     const header = ["year"];
     for (const c of activeCountries)
@@ -249,13 +243,10 @@ export function MetricExplorer({
       body,
     );
   }
-
   function exportSvg() {
-    if (chartRef.current) {
+    if (chartRef.current)
       downloadSvg(chartRef.current, `${metric.slug}-${mode}.svg`);
-    }
   }
-
   function statsFor(c: Country) {
     const key = c === "Italy" ? "italy" : "finland";
     const pk = c === "Italy" ? "italyProv" : "finlandProv";
@@ -341,7 +332,7 @@ export function MetricExplorer({
           <span className="tabular">{year}</span>
           <span className="font-normal text-muted-foreground">
             {MODE_LABEL[mode]}
-            {smooth ? " · 3-yr mean" : ""}
+            {smooth ? t(" · 3-yr mean") : ""}
           </span>
         </div>
         <div className="space-y-1.5">
@@ -355,10 +346,12 @@ export function MetricExplorer({
             return (
               <div key={c} className="flex items-center gap-2 text-xs">
                 <CountryDot country={c} />
-                <span className="text-muted-foreground">{c}</span>
+                <span className="text-muted-foreground">
+                  {countryName(c, lang)}
+                </span>
                 <ProvBadge prov={row[pk]} />
-                <span className="ml-auto font-semibold tabular">
-                  {v === null ? "no data" : fmtMode(metric, mode, v)}
+                <span className="ms-auto font-semibold tabular">
+                  {v === null ? t("no data") : fmtMode(metric, mode, v)}
                 </span>
                 {yoy !== null && (
                   <span
@@ -386,15 +379,14 @@ export function MetricExplorer({
   }
 
   const config = {
-    italy: { label: "Italy", color: "var(--italy)" },
-    finland: { label: "Finland", color: "var(--finland)" },
+    italy: { label: countryName("Italy", lang), color: "var(--italy)" },
+    finland: { label: countryName("Finland", lang), color: "var(--finland)" },
   };
-
   const seriesFor = (c: Country) => {
     const key = c === "Italy" ? "italy" : "finland";
     const common = {
       dataKey: key,
-      name: c,
+      name: countryName(c, lang),
       stroke: `var(--color-${key})`,
       strokeWidth: 2.5,
       strokeDasharray: c === "Finland" && dashFI ? "7 4" : undefined,
@@ -402,7 +394,7 @@ export function MetricExplorer({
       isAnimationActive: false,
       activeDot: { r: 5, strokeWidth: 2, stroke: "var(--background)" },
     };
-    if (style === "area") {
+    if (style === "area")
       return (
         <Area
           key={key}
@@ -412,13 +404,11 @@ export function MetricExplorer({
           dot={dotFor(c)}
         />
       );
-    }
     return <Line key={key} type="monotone" {...common} dot={dotFor(c)} />;
   };
 
   return (
     <div className="space-y-4">
-      {/* ————— Permanent control region ————— */}
       <Card>
         <CardContent className="space-y-3 py-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -437,7 +427,7 @@ export function MetricExplorer({
                   )}
                 >
                   <CountryDot country={c} />
-                  {c}
+                  {countryName(c, lang)}
                 </button>
               ))}
             </div>
@@ -446,71 +436,70 @@ export function MetricExplorer({
                 <DropdownMenuTrigger
                   render={<Button variant="outline" size="sm" />}
                 >
-                  <Download className="size-4" aria-hidden /> Export
+                  <Download className="size-4" aria-hidden /> {t("Export")}
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>Current view</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("Current view")}</DropdownMenuLabel>
                   <DropdownMenuItem onClick={exportSvg}>
-                    Chart as SVG
+                    {t("Chart as SVG")}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={exportCsv}>
-                    Data as CSV
+                    {t("Data as CSV")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               <Button variant="ghost" size="sm" onClick={reset}>
-                <RotateCcw className="size-4" aria-hidden /> Reset
+                <RotateCcw className="size-4" aria-hidden /> {t("Reset")}
               </Button>
             </div>
           </div>
-
           <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
             <div className="space-y-1">
               <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Normalization
+                {t("Normalization")}
               </div>
               <Segmented
                 value={mode}
                 onChange={setMode}
                 options={modeOptions}
-                ariaLabel="Normalization"
+                ariaLabel={t("Normalization")}
               />
             </div>
             <div className="space-y-1">
               <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Y scale
+                {t("Y scale")}
               </div>
               <Segmented
                 value={scale}
                 onChange={setScale}
                 options={[
-                  { value: "linear", label: "Linear" },
-                  { value: "log", label: "Log" },
+                  { value: "linear", label: t("Linear") },
+                  { value: "log", label: t("Log") },
                 ]}
-                ariaLabel="Y scale"
+                ariaLabel={t("Y scale")}
               />
             </div>
             <div className="space-y-1">
               <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Style
+                {t("Style")}
               </div>
               <Segmented
                 value={style}
                 onChange={setStyle}
                 options={[
-                  { value: "line", label: "Line" },
-                  { value: "area", label: "Area" },
+                  { value: "line", label: t("Line") },
+                  { value: "area", label: t("Area") },
                 ]}
-                ariaLabel="Chart style"
+                ariaLabel={t("Style")}
               />
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pb-0.5">
               {(
                 [
-                  ["sm", smooth, setSmooth, "3-yr mean"],
-                  ["ev", showEvents, setShowEvents, "Events"],
-                  ["pv", showProv, setShowProv, "Estimated pts"],
-                  ["df", dashFI, setDashFI, "Dash Finland"],
+                  ["sm", smooth, setSmooth, t("3-yr mean")],
+                  ["ev", showEvents, setShowEvents, t("Events")],
+                  ["pv", showProv, setShowProv, t("Estimated pts")],
+                  ["df", dashFI, setDashFI, t("Dash Finland")],
                 ] as const
               ).map(([id, val, set, label]) => (
                 <label
@@ -529,16 +518,15 @@ export function MetricExplorer({
               ))}
             </div>
           </div>
-
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-              Range
+              {t("Range")}
             </span>
             {(
               [
-                ["All", 0, last],
-                ["Crisis 2007–2013", 3, 9],
-                ["Recent 2016–2025", 12, last],
+                [t("All"), 0, last],
+                [t("Crisis 2007–2013"), 3, 9],
+                [t("Recent 2016–2025"), 12, last],
               ] as const
             ).map(([label, s, e]) => (
               <Button
@@ -551,151 +539,162 @@ export function MetricExplorer({
                 {label}
               </Button>
             ))}
-            <span className="ml-auto text-xs text-muted-foreground tabular">
-              {winFirst} – {winLast} · {windowRows.length} pts
+            <span className="ms-auto text-xs text-muted-foreground tabular">
+              {t("{a} – {b} · {n} pts", {
+                a: winFirst,
+                b: winLast,
+                n: windowRows.length,
+              })}
             </span>
           </div>
         </CardContent>
       </Card>
 
-      {/* ————— Chart ————— */}
       <Card className="min-w-0">
         <CardContent className="pt-4" ref={chartRef}>
-          <ChartContainer config={config} height={360}>
-            <ComposedChart
-              key={chartKey}
-              data={rows}
-              margin={{ top: 18, right: 12, bottom: 0, left: 0 }}
-            >
-              <defs>
-                <linearGradient id={`${gid}-italy`} x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="0%"
-                    stopColor="var(--italy)"
-                    stopOpacity={0.28}
-                  />
-                  <stop
-                    offset="100%"
-                    stopColor="var(--italy)"
-                    stopOpacity={0.02}
-                  />
-                </linearGradient>
-                <linearGradient
-                  id={`${gid}-finland`}
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop
-                    offset="0%"
-                    stopColor="var(--finland)"
-                    stopOpacity={0.28}
-                  />
-                  <stop
-                    offset="100%"
-                    stopColor="var(--finland)"
-                    stopOpacity={0.02}
-                  />
-                </linearGradient>
-              </defs>
-              <CartesianGrid
-                strokeDasharray="3 3"
-                stroke="var(--border)"
-                strokeOpacity={0.55}
-                vertical={false}
-              />
-              <XAxis
-                dataKey="year"
-                type="number"
-                domain={["dataMin", "dataMax"]}
-                ticks={ticks}
-                tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-                tickLine={false}
-                axisLine={false}
-                allowDecimals={false}
-              />
-              <YAxis
-                width={62}
-                scale={scale}
-                domain={["auto", "auto"]}
-                tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-                tickLine={false}
-                axisLine={false}
-                tickFormatter={(v: number) => axisMode(metric, mode, v)}
-              />
-              {showEvents &&
-                events.map((e) => {
-                  if (e.end < winFirst || e.start > winLast) return null;
-                  const color = SEVERITY_COLOR[e.severity];
-                  if (e.start === e.end) {
+          <div className="chart-ltr">
+            <ChartContainer config={config} height={360}>
+              <ComposedChart
+                key={chartKey}
+                data={rows}
+                margin={{ top: 18, right: 12, bottom: 0, left: 0 }}
+              >
+                <defs>
+                  <linearGradient
+                    id={`${gid}-italy`}
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="0%"
+                      stopColor="var(--italy)"
+                      stopOpacity={0.28}
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor="var(--italy)"
+                      stopOpacity={0.02}
+                    />
+                  </linearGradient>
+                  <linearGradient
+                    id={`${gid}-finland`}
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="0%"
+                      stopColor="var(--finland)"
+                      stopOpacity={0.28}
+                    />
+                    <stop
+                      offset="100%"
+                      stopColor="var(--finland)"
+                      stopOpacity={0.02}
+                    />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="var(--border)"
+                  strokeOpacity={0.55}
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="year"
+                  type="number"
+                  domain={["dataMin", "dataMax"]}
+                  ticks={ticks}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                  tickLine={false}
+                  axisLine={false}
+                  allowDecimals={false}
+                />
+                <YAxis
+                  width={62}
+                  scale={scale}
+                  domain={["auto", "auto"]}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={(v: number) => axisMode(metric, mode, v)}
+                />
+                {showEvents &&
+                  events.map((e) => {
+                    if (e.end < winFirst || e.start > winLast) return null;
+                    const color = SEVERITY_COLOR[e.severity];
+                    if (e.start === e.end) {
+                      return (
+                        <ReferenceLine
+                          key={e.id}
+                          x={e.start}
+                          stroke={color}
+                          strokeDasharray="4 3"
+                          strokeOpacity={0.75}
+                          ifOverflow="hidden"
+                          label={{
+                            value: shortOf(e.id, e.label),
+                            position: "insideTopLeft",
+                            fill: color,
+                            fontSize: 10,
+                          }}
+                        />
+                      );
+                    }
                     return (
-                      <ReferenceLine
+                      <ReferenceArea
                         key={e.id}
-                        x={e.start}
+                        x1={Math.max(e.start, winFirst)}
+                        x2={Math.min(e.end, winLast)}
+                        fill={color}
+                        fillOpacity={0.08}
                         stroke={color}
-                        strokeDasharray="4 3"
-                        strokeOpacity={0.75}
+                        strokeOpacity={0.25}
+                        strokeDasharray="3 3"
                         ifOverflow="hidden"
                         label={{
-                          value: SHORT_EVENT_LABEL[e.id] ?? e.label,
+                          value: shortOf(e.id, e.label),
                           position: "insideTopLeft",
                           fill: color,
                           fontSize: 10,
                         }}
                       />
                     );
+                  })}
+                <ChartTooltip
+                  cursor={{ stroke: "var(--ring)", strokeDasharray: "4 4" }}
+                  content={<Tip />}
+                />
+                {activeCountries.map(seriesFor)}
+                <Brush
+                  dataKey="year"
+                  height={26}
+                  travellerWidth={8}
+                  startIndex={range.s}
+                  endIndex={range.e}
+                  stroke="var(--ring)"
+                  fill="var(--muted)"
+                  tickFormatter={(y: number) => String(y)}
+                  onChange={(r: { startIndex?: number; endIndex?: number }) =>
+                    setRange({ s: r.startIndex ?? 0, e: r.endIndex ?? last })
                   }
-                  return (
-                    <ReferenceArea
-                      key={e.id}
-                      x1={Math.max(e.start, winFirst)}
-                      x2={Math.min(e.end, winLast)}
-                      fill={color}
-                      fillOpacity={0.08}
-                      stroke={color}
-                      strokeOpacity={0.25}
-                      strokeDasharray="3 3"
-                      ifOverflow="hidden"
-                      label={{
-                        value: SHORT_EVENT_LABEL[e.id] ?? e.label,
-                        position: "insideTopLeft",
-                        fill: color,
-                        fontSize: 10,
-                      }}
-                    />
-                  );
-                })}
-              <ChartTooltip
-                cursor={{ stroke: "var(--ring)", strokeDasharray: "4 4" }}
-                content={<Tip />}
-              />
-              {activeCountries.map(seriesFor)}
-              <Brush
-                dataKey="year"
-                height={26}
-                travellerWidth={8}
-                startIndex={range.s}
-                endIndex={range.e}
-                stroke="var(--ring)"
-                fill="var(--muted)"
-                tickFormatter={(y: number) => String(y)}
-                onChange={(r: { startIndex?: number; endIndex?: number }) =>
-                  setRange({ s: r.startIndex ?? 0, e: r.endIndex ?? last })
-                }
-              />
-            </ComposedChart>
-          </ChartContainer>
+                />
+              </ComposedChart>
+            </ChartContainer>
+          </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
             <span>
-              Unit:{" "}
+              {t("Unit: ")}
               {mode === "absolute"
                 ? metric.unit
                 : mode === "perMillion"
-                  ? "per million people"
+                  ? t("per million people")
                   : mode === "perCapita"
-                    ? "US$ per person"
-                    : "first observed year = 100"}
+                    ? t("US$ per person")
+                    : t("first observed year = 100")}
             </span>
             {showProv && (
               <span className="inline-flex items-center gap-1.5">
@@ -709,7 +708,7 @@ export function MetricExplorer({
                     strokeWidth="1.5"
                   />
                 </svg>
-                interpolated
+                {t("interpolated")}
                 <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
                   <path
                     d="M5 1 L9 5 L5 9 L1 5 Z"
@@ -718,14 +717,13 @@ export function MetricExplorer({
                     strokeWidth="1.5"
                   />
                 </svg>
-                extrapolated
+                {t("extrapolated")}
               </span>
             )}
           </div>
         </CardContent>
       </Card>
 
-      {/* ————— Live window stats ————— */}
       <div className="grid gap-3 sm:grid-cols-2">
         {activeCountries.map((c) => {
           const s = statsFor(c);
@@ -735,14 +733,14 @@ export function MetricExplorer({
             <Card key={c}>
               <CardContent className="py-3.5">
                 <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
-                  <CountryDot country={c} /> {c}
+                  <CountryDot country={c} /> {countryName(c, lang)}
                   <span className="text-xs font-normal text-muted-foreground tabular">
-                    in view {winFirst}–{winLast}
+                    {t("in view {a}–{b}", { a: winFirst, b: winLast })}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <StatBox
-                    label={`Latest (${s.lastPt.year})`}
+                    label={t("Latest ({y})", { y: s.lastPt.year })}
                     value={
                       <span className="inline-flex items-center gap-1.5">
                         {fmtMode(metric, mode, s.lv)}
@@ -751,7 +749,7 @@ export function MetricExplorer({
                     }
                   />
                   <StatBox
-                    label="Δ in view"
+                    label={t("Δ in view")}
                     value={
                       s.delta === null ? (
                         "—"
@@ -773,12 +771,12 @@ export function MetricExplorer({
                     }
                   />
                   <StatBox
-                    label="Peak"
+                    label={t("Peak")}
                     value={fmtMode(metric, mode, s.peak[key] as number)}
                     sub={s.peak.year}
                   />
                   <StatBox
-                    label="Trough"
+                    label={t("Trough")}
                     value={fmtMode(metric, mode, s.trough[key] as number)}
                     sub={s.trough.year}
                   />
@@ -789,12 +787,11 @@ export function MetricExplorer({
         })}
       </div>
 
-      {/* ————— Event chips ————— */}
       {showEvents && (
         <div className="flex flex-wrap items-center gap-2">
           {events.length === 0 ? (
             <span className="text-xs text-muted-foreground">
-              No annotated shock events for this indicator.
+              {t("No annotated shock events for this indicator.")}
             </span>
           ) : (
             events.map((e) => (
@@ -818,7 +815,7 @@ export function MetricExplorer({
                     style={{ background: SEVERITY_COLOR[e.severity] }}
                     aria-hidden
                   />
-                  {e.label}
+                  {labelOf(e.id, e.label)}
                   <span className="text-muted-foreground tabular">
                     {e.start === e.end ? e.start : `${e.start}–${e.end}`}
                   </span>
@@ -826,7 +823,7 @@ export function MetricExplorer({
                 <TooltipContent side="top" className="max-w-[280px]">
                   <EventNote event={e} />
                   <div className="mt-1.5 text-[10px] text-muted-foreground">
-                    Click to zoom the chart to this event.
+                    {t("Click to zoom the chart to this event.")}
                   </div>
                 </TooltipContent>
               </Tooltip>

@@ -4,10 +4,10 @@ import { MetricExplorer } from "@/components/charts/metric-explorer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { eventById } from "@/data/events";
-import { GROUP_LABEL, METRIC_BY_SLUG, metricNeighbors } from "@/data/metrics";
 import type { Country } from "@/data/series";
 import type { Take } from "@/data/takes";
+import { useI18n } from "@/i18n";
+import { useAtlasData } from "@/i18n/localized";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight, Sigma, Sparkles } from "lucide-react";
 import { Link, useLocation, useParams } from "react-router";
@@ -57,18 +57,25 @@ export default function MetricPage() {
   const { metricId } = useParams();
   const location = useLocation();
   const { openChat } = useChatDock();
-  const def = metricId ? METRIC_BY_SLUG[metricId] : undefined;
+  const { t } = useI18n();
+  const { metricBySlug, eventById, neighbors } = useAtlasData();
+  const def = metricId ? metricBySlug[metricId] : undefined;
   if (!def) return <NotFoundPage />;
-
   const state = location.state as { eventId?: string } | null;
   const focusEvent = state?.eventId ? eventById(state.eventId) : undefined;
-  const { prev, next } = metricNeighbors(def.slug);
+  const { prev, next } = neighbors(def.slug);
+  const groupLabel =
+    def.group === "outputs"
+      ? t("Innovation outputs")
+      : def.group === "inputs"
+        ? t("Inputs & index")
+        : t("Economy & society");
 
   return (
     <div className="space-y-8">
       <header className="rise space-y-3">
         <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-          {GROUP_LABEL[def.group]}
+          {groupLabel}
         </div>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -84,7 +91,7 @@ export default function MetricPage() {
                   {def.wb}
                 </Badge>
                 <span>{def.unit}</span>
-                <span>· Italy × Finland, 2004–2025</span>
+                <span>· {t("Italy × Finland · 2004–2025")}</span>
               </div>
             </div>
           </div>
@@ -93,12 +100,15 @@ export default function MetricPage() {
             size="sm"
             onClick={() =>
               openChat(
-                `Summarize the ${def.short} story for Italy vs Finland, with the key caveats.`,
+                t(
+                  "Summarize the {name} story for Italy vs Finland, with the key caveats.",
+                  { name: def.short },
+                ),
               )
             }
           >
-            <Sparkles className="size-4 text-gold" aria-hidden /> Ask about this
-            indicator
+            <Sparkles className="size-4 text-gold" aria-hidden />{" "}
+            {t("Ask about this indicator")}
           </Button>
         </div>
         <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
@@ -112,11 +122,10 @@ export default function MetricPage() {
         focusEvent={focusEvent}
       />
 
-      {/* Role in the models */}
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <Sigma className="size-4 text-violet" aria-hidden /> In the
-          statistical models
+          <Sigma className="size-4 text-violet" aria-hidden />{" "}
+          {t("In the statistical models")}
         </h2>
         <div className="grid gap-3 md:grid-cols-2">
           {(["Italy", "Finland"] as Country[]).map((c) => (
@@ -132,19 +141,17 @@ export default function MetricPage() {
         </div>
       </section>
 
-      {/* Two-column takes (stack on mobile) */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold">Our analysis take</h2>
+        <h2 className="text-sm font-semibold">{t("Our analysis take")}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <TakeCard country="Italy" take={def.takeItaly} />
           <TakeCard country="Finland" take={def.takeFinland} />
         </div>
       </section>
 
-      {/* Prev / next */}
       <nav
         className="flex items-stretch justify-between gap-3 border-t border-border pt-5"
-        aria-label="Indicator navigation"
+        aria-label={t("Indicator navigation")}
       >
         {prev ? (
           <Link
@@ -152,12 +159,12 @@ export default function MetricPage() {
             className="group flex min-w-0 items-center gap-2 rounded-xl border border-border bg-card/70 px-3.5 py-2.5 text-sm transition-colors hover:border-ring"
           >
             <ChevronLeft
-              className="size-4 shrink-0 text-muted-foreground"
+              className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
               aria-hidden
             />
             <span className="min-w-0">
               <span className="block text-[10px] text-muted-foreground">
-                Previous
+                {t("Previous")}
               </span>
               <span className="block truncate font-medium">{prev.short}</span>
             </span>
@@ -168,16 +175,16 @@ export default function MetricPage() {
         {next ? (
           <Link
             to={`/metrics/${next.slug}`}
-            className="group flex min-w-0 items-center gap-2 rounded-xl border border-border bg-card/70 px-3.5 py-2.5 text-right text-sm transition-colors hover:border-ring"
+            className="group flex min-w-0 items-center gap-2 rounded-xl border border-border bg-card/70 px-3.5 py-2.5 text-end text-sm transition-colors hover:border-ring"
           >
             <span className="min-w-0">
               <span className="block text-[10px] text-muted-foreground">
-                Next
+                {t("Next")}
               </span>
               <span className="block truncate font-medium">{next.short}</span>
             </span>
             <ChevronRight
-              className="size-4 shrink-0 text-muted-foreground"
+              className="size-4 shrink-0 text-muted-foreground rtl:rotate-180"
               aria-hidden
             />
           </Link>

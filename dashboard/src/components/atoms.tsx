@@ -1,8 +1,9 @@
 import { Badge } from "@/components/ui/badge";
 import type { Severity, ShockEvent } from "@/data/events";
-import { SHORT_EVENT_LABEL } from "@/data/events";
 import type { Country, Prov } from "@/data/series";
 import type { TakeTone } from "@/data/takes";
+import { useI18n } from "@/i18n";
+import { countryName, useAtlasData } from "@/i18n/localized";
 import { cn } from "@/lib/utils";
 import { FileText } from "lucide-react";
 import type { ReactNode } from "react";
@@ -35,6 +36,7 @@ export function CountryTag({
   country: Country;
   className?: string;
 }) {
+  const { lang } = useI18n();
   return (
     <span
       className={cn(
@@ -43,7 +45,7 @@ export function CountryTag({
       )}
     >
       <CountryDot country={country} />
-      {country}
+      {countryName(country, lang)}
     </span>
   );
 }
@@ -73,13 +75,6 @@ export function SeverityDot({
   );
 }
 
-const PROV_LABEL: Record<Exclude<Prov, "real">, string> = {
-  interpolated: "interpolated",
-  extrapolated_lead: "extrapolated",
-  extrapolated_trail: "extrapolated",
-  missing: "no data",
-};
-
 export function ProvBadge({
   prov,
   className,
@@ -87,7 +82,14 @@ export function ProvBadge({
   prov: Prov;
   className?: string;
 }) {
+  const { t } = useI18n();
   if (prov === "real") return null;
+  const label =
+    prov === "missing"
+      ? t("no data prov")
+      : prov === "interpolated"
+        ? t("interpolated")
+        : t("extrapolated");
   return (
     <Badge
       variant="outline"
@@ -97,7 +99,7 @@ export function ProvBadge({
         className,
       )}
     >
-      {PROV_LABEL[prov]}
+      {label}
     </Badge>
   );
 }
@@ -172,7 +174,6 @@ export function SourceLine({ children }: { children: ReactNode }) {
   );
 }
 
-/** Compact event card used inside chart tooltips and hover popovers. */
 export function EventNote({
   event,
   compact,
@@ -180,20 +181,25 @@ export function EventNote({
   event: ShockEvent;
   compact?: boolean;
 }) {
+  const { events } = useAtlasData();
+  const loc = events.find((e) => e.id === event.id);
+  const label = loc?.label ?? event.label;
+  const short = loc?.short ?? label;
+  const description = loc?.description ?? event.description;
   return (
     <div className="flex items-start gap-2">
       <SeverityDot severity={event.severity} />
       <div className="min-w-0">
         <div className="text-xs font-semibold text-foreground">
-          {compact ? (SHORT_EVENT_LABEL[event.id] ?? event.label) : event.label}
-          <span className="ml-1.5 font-normal text-muted-foreground tabular">
+          {compact ? short : label}
+          <span className="ms-1.5 font-normal text-muted-foreground tabular">
             {event.start === event.end
               ? event.start
               : `${event.start}–${event.end}`}
           </span>
         </div>
         <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
-          {event.description}
+          {description}
         </p>
       </div>
     </div>

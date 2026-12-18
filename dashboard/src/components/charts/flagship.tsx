@@ -1,33 +1,28 @@
 import { CountryDot, EventNote, SEVERITY_COLOR } from "@/components/atoms";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
-    ChartContainer,
-    ChartTooltip,
-    type TooltipEntry,
+  ChartContainer,
+  ChartTooltip,
+  type TooltipEntry,
 } from "@/components/ui/chart";
 import { Segmented } from "@/components/ui/segmented";
-import { eventsActiveAt, eventsFor, SHORT_EVENT_LABEL } from "@/data/events";
-import { METRIC_BY_ID } from "@/data/metrics";
+import { eventsActiveAt, eventsFor } from "@/data/events";
 import { DATA, YEARS, type Country } from "@/data/series";
+import { useI18n } from "@/i18n";
+import { countryName, useAtlasData } from "@/i18n/localized";
 import { axisValue, formatValue } from "@/lib/format";
 import { useId, useMemo, useState } from "react";
 import {
-    Area,
-    CartesianGrid,
-    ComposedChart,
-    ReferenceArea,
-    ReferenceLine,
-    XAxis,
-    YAxis,
+  Area,
+  CartesianGrid,
+  ComposedChart,
+  ReferenceArea,
+  ReferenceLine,
+  XAxis,
+  YAxis,
 } from "recharts";
 
 type FlagKey = "hitech_exports_usd" | "gii_score" | "rd_pct_gdp";
-
-const OPTIONS: { value: FlagKey; label: string }[] = [
-  { value: "hitech_exports_usd", label: "Hi-tech exports" },
-  { value: "gii_score", label: "GII" },
-  { value: "rd_pct_gdp", label: "R&D %" },
-];
 
 interface Row {
   year: number;
@@ -36,10 +31,16 @@ interface Row {
 }
 
 export function FlagshipChart() {
+  const { t, lang } = useI18n();
+  const { metricById, events: locEvents } = useAtlasData();
   const [key, setKey] = useState<FlagKey>("hitech_exports_usd");
   const gid = useId().replace(/:/g, "");
-  const metric = METRIC_BY_ID[key];
-
+  const metric = metricById[key];
+  const OPTIONS: { value: FlagKey; label: string }[] = [
+    { value: "hitech_exports_usd", label: t("Hi-tech exports") },
+    { value: "gii_score", label: t("GII") },
+    { value: "rd_pct_gdp", label: t("R&D %") },
+  ];
   const rows = useMemo<Row[]>(
     () =>
       YEARS.map((year, i) => ({
@@ -49,15 +50,15 @@ export function FlagshipChart() {
       })),
     [key],
   );
-
   const events = useMemo(
     () => eventsFor(metric.eventFeatures, ["Italy", "Finland"]),
     [metric.eventFeatures],
   );
-
+  const shortOf = (id: string, fallback: string) =>
+    locEvents.find((e) => e.id === id)?.short ?? fallback;
   const config = {
-    italy: { label: "Italy", color: "var(--italy)" },
-    finland: { label: "Finland", color: "var(--finland)" },
+    italy: { label: countryName("Italy", lang), color: "var(--italy)" },
+    finland: { label: countryName("Finland", lang), color: "var(--finland)" },
   };
 
   function Tip({
@@ -82,8 +83,10 @@ export function FlagshipChart() {
             return (
               <div key={c} className="flex items-center gap-2 text-xs">
                 <CountryDot country={c} />
-                <span className="text-muted-foreground">{c}</span>
-                <span className="ml-auto font-semibold tabular">
+                <span className="text-muted-foreground">
+                  {countryName(c, lang)}
+                </span>
+                <span className="ms-auto font-semibold tabular">
                   {formatValue(metric.kind, v)}
                 </span>
               </div>
@@ -105,9 +108,11 @@ export function FlagshipChart() {
     <Card className="glow-finland overflow-hidden">
       <CardHeader className="flex-row items-center justify-between gap-3 space-y-0 pb-2">
         <div>
-          <div className="text-sm font-semibold">The great divergence</div>
+          <div className="text-sm font-semibold">
+            {t("The great divergence")}
+          </div>
           <div className="text-xs text-muted-foreground">
-            Italy × Finland · hover the shaded shocks
+            {t("Italy × Finland · hover the shaded shocks")}
           </div>
         </div>
         <Segmented
@@ -115,128 +120,134 @@ export function FlagshipChart() {
           onChange={setKey}
           options={OPTIONS}
           size="xs"
-          ariaLabel="Flagship metric"
+          ariaLabel={t("Flagship metric")}
         />
       </CardHeader>
       <CardContent className="pb-3">
-        <ChartContainer config={config} height={280}>
-          <ComposedChart
-            data={rows}
-            margin={{ top: 18, right: 8, bottom: 0, left: 0 }}
-          >
-            <defs>
-              <linearGradient id={`${gid}-it`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--italy)" stopOpacity={0.3} />
-                <stop
-                  offset="100%"
-                  stopColor="var(--italy)"
-                  stopOpacity={0.02}
-                />
-              </linearGradient>
-              <linearGradient id={`${gid}-fi`} x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="0%"
-                  stopColor="var(--finland)"
-                  stopOpacity={0.3}
-                />
-                <stop
-                  offset="100%"
-                  stopColor="var(--finland)"
-                  stopOpacity={0.02}
-                />
-              </linearGradient>
-            </defs>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="var(--border)"
-              strokeOpacity={0.55}
-              vertical={false}
-            />
-            <XAxis
-              dataKey="year"
-              type="number"
-              domain={["dataMin", "dataMax"]}
-              tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-              tickLine={false}
-              axisLine={false}
-              allowDecimals={false}
-              tickCount={8}
-            />
-            <YAxis
-              width={52}
-              tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-              tickLine={false}
-              axisLine={false}
-              tickFormatter={(v: number) => axisValue(metric.kind, v)}
-              domain={["auto", "auto"]}
-            />
-            {events.map((e) =>
-              e.start === e.end ? (
-                <ReferenceLine
-                  key={e.id}
-                  x={e.start}
-                  stroke={SEVERITY_COLOR[e.severity]}
-                  strokeDasharray="4 3"
-                  strokeOpacity={0.7}
-                  ifOverflow="hidden"
-                />
-              ) : (
-                <ReferenceArea
-                  key={e.id}
-                  x1={e.start}
-                  x2={e.end}
-                  fill={SEVERITY_COLOR[e.severity]}
-                  fillOpacity={0.08}
-                  stroke={SEVERITY_COLOR[e.severity]}
-                  strokeOpacity={0.25}
-                  strokeDasharray="3 3"
-                  ifOverflow="hidden"
-                  label={{
-                    value: SHORT_EVENT_LABEL[e.id] ?? e.label,
-                    position: "insideTopLeft",
-                    fill: SEVERITY_COLOR[e.severity],
-                    fontSize: 10,
-                  }}
-                />
-              ),
-            )}
-            <ChartTooltip
-              cursor={{ stroke: "var(--ring)", strokeDasharray: "4 4" }}
-              content={<Tip />}
-            />
-            <Area
-              type="monotone"
-              dataKey="italy"
-              name="Italy"
-              stroke="var(--italy)"
-              strokeWidth={2.5}
-              fill={`url(#${gid}-it)`}
-              dot={false}
-              activeDot={{ r: 4.5 }}
-              connectNulls={false}
-            />
-            <Area
-              type="monotone"
-              dataKey="finland"
-              name="Finland"
-              stroke="var(--finland)"
-              strokeWidth={2.5}
-              fill={`url(#${gid}-fi)`}
-              dot={false}
-              activeDot={{ r: 4.5 }}
-              connectNulls={false}
-            />
-          </ComposedChart>
-        </ChartContainer>
+        <div className="chart-ltr">
+          <ChartContainer config={config} height={280}>
+            <ComposedChart
+              data={rows}
+              margin={{ top: 18, right: 8, bottom: 0, left: 0 }}
+            >
+              <defs>
+                <linearGradient id={`${gid}-it`} x1="0" y1="0" x2="0" y2="1">
+                  <stop
+                    offset="0%"
+                    stopColor="var(--italy)"
+                    stopOpacity={0.3}
+                  />
+                  <stop
+                    offset="100%"
+                    stopColor="var(--italy)"
+                    stopOpacity={0.02}
+                  />
+                </linearGradient>
+                <linearGradient id={`${gid}-fi`} x1="0" y1="0" x2="0" y2="1">
+                  <stop
+                    offset="0%"
+                    stopColor="var(--finland)"
+                    stopOpacity={0.3}
+                  />
+                  <stop
+                    offset="100%"
+                    stopColor="var(--finland)"
+                    stopOpacity={0.02}
+                  />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="var(--border)"
+                strokeOpacity={0.55}
+                vertical={false}
+              />
+              <XAxis
+                dataKey="year"
+                type="number"
+                domain={["dataMin", "dataMax"]}
+                tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                tickLine={false}
+                axisLine={false}
+                allowDecimals={false}
+                tickCount={8}
+              />
+              <YAxis
+                width={52}
+                tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={(v: number) => axisValue(metric.kind, v)}
+                domain={["auto", "auto"]}
+              />
+              {events.map((e) =>
+                e.start === e.end ? (
+                  <ReferenceLine
+                    key={e.id}
+                    x={e.start}
+                    stroke={SEVERITY_COLOR[e.severity]}
+                    strokeDasharray="4 3"
+                    strokeOpacity={0.7}
+                    ifOverflow="hidden"
+                  />
+                ) : (
+                  <ReferenceArea
+                    key={e.id}
+                    x1={e.start}
+                    x2={e.end}
+                    fill={SEVERITY_COLOR[e.severity]}
+                    fillOpacity={0.08}
+                    stroke={SEVERITY_COLOR[e.severity]}
+                    strokeOpacity={0.25}
+                    strokeDasharray="3 3"
+                    ifOverflow="hidden"
+                    label={{
+                      value: shortOf(e.id, e.label),
+                      position: "insideTopLeft",
+                      fill: SEVERITY_COLOR[e.severity],
+                      fontSize: 10,
+                    }}
+                  />
+                ),
+              )}
+              <ChartTooltip
+                cursor={{ stroke: "var(--ring)", strokeDasharray: "4 4" }}
+                content={<Tip />}
+              />
+              <Area
+                type="monotone"
+                dataKey="italy"
+                name={countryName("Italy", lang)}
+                stroke="var(--italy)"
+                strokeWidth={2.5}
+                fill={`url(#${gid}-it)`}
+                dot={false}
+                activeDot={{ r: 4.5 }}
+                connectNulls={false}
+              />
+              <Area
+                type="monotone"
+                dataKey="finland"
+                name={countryName("Finland", lang)}
+                stroke="var(--finland)"
+                strokeWidth={2.5}
+                fill={`url(#${gid}-fi)`}
+                dot={false}
+                activeDot={{ r: 4.5 }}
+                connectNulls={false}
+              />
+            </ComposedChart>
+          </ChartContainer>
+        </div>
         <div className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
-            <CountryDot country="Italy" /> Italy
+            <CountryDot country="Italy" /> {countryName("Italy", lang)}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <CountryDot country="Finland" /> Finland
+            <CountryDot country="Finland" /> {countryName("Finland", lang)}
           </span>
-          <span className="ml-auto hidden sm:inline">
-            bands = annotated shock events
+          <span className="ms-auto hidden sm:inline">
+            {t("bands = annotated shock events")}
           </span>
         </div>
       </CardContent>
