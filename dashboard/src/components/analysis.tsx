@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/tooltip";
 import type { CoefRow, FitStats, RemovalStep, VifEntry } from "@/data/results";
 import { useI18n } from "@/i18n";
-import { pVal, sci } from "@/lib/format";
+import { numLabel, pVal, sci } from "@/lib/format";
 import { effectLabel, prettyFeature, type EffectTarget } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import {
@@ -175,7 +175,6 @@ export function FitChips({ fit, n }: { fit: FitStats; n: number }) {
         return (
           <Tooltip key={it.key}>
             <TooltipTrigger
-              nativeButton={false}
               render={
                 <div
                   className={cn(
@@ -385,7 +384,7 @@ export function VifBars({
             <LabelList
               dataKey="vif"
               position="right"
-              formatter={(v: number) => v.toFixed(1)}
+              formatter={(v) => numLabel(v, (n) => n.toFixed(1))}
               style={{ fill: "var(--muted-foreground)", fontSize: 10 }}
             />
           </Bar>

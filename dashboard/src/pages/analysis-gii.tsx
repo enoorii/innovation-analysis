@@ -32,7 +32,7 @@ import {
 import { COUNTRIES, type Country } from "@/data/series";
 import { useI18n } from "@/i18n";
 import { FA_GII_NOTES } from "@/i18n/fa";
-import { pVal, signed } from "@/lib/format";
+import { numLabel, pVal, signed } from "@/lib/format";
 import { prettyFeature } from "@/lib/labels";
 import {
   Bar,
@@ -108,7 +108,7 @@ function SensitivityBars({ country }: { country: Country }) {
             <LabelList
               dataKey="p"
               position="top"
-              formatter={(p: number) => `p ${pVal(p)}`}
+              formatter={(p) => numLabel(p, (n) => `p ${pVal(n)}`)}
               style={{ fill: "var(--muted-foreground)", fontSize: 9.5 }}
             />
           </Bar>
@@ -216,18 +216,19 @@ function CountryGii({ country, model }: { country: Country; model: GiiModel }) {
             {lang === "fa" ? (
               <>
                 <p>
-                  مدل در کل معنادار نیست (F p = ۰٫۵۸۵) و R² تعدیل‌شده{" "}
-                  <strong>منفی</strong> است (۰٫۰۸۳−): پس از جریمه درجه آزادی
-                  بدتر از مدل فقط-میانگین برازش می‌کند. هیچ ضریبی به معناداری
-                  نزدیک نمی‌شود. آزمون وقفه <strong>ناپایداری علامت</strong>{" "}
-                  نشان می‌دهد — ۱۱٫۴+ → ۸٫۸− → ۱۶٫۳− در t، t−1، t−2 — علامت
-                  کلاسیک نویز در N کوچک، نه ساختار.
+                  مدل در کل معنادار نیست (p آزمون F برابر ۰٫۵۸۵) و R² تعدیل‌شده{" "}
+                  <strong>منفی</strong> است (۰٫۰۸۳−)؛ یعنی بعد از جریمه درجه
+                  آزادی، از مدلی که فقط میانگین را می‌دهد هم بدتر برازش می‌کند.
+                  هیچ ضریبی به معناداری نزدیک هم نمی‌شود. آزمون وقفه هم{" "}
+                  <strong>ناپایداری علامت</strong> نشان می‌دهد: ۱۱٫۴+، بعد ۸٫۸−
+                  و بعد ۱۶٫۳− در t و t−1 و t−2. این همان نشانه کلاسیک نویز در
+                  نمونه کوچک است، نه ساختار.
                 </p>
                 <p>
-                  این با تشخیص کیفی می‌خواند: رانش GII ایتالیا با ورودی‌های راکد
-                  و گلوگاه ترجمه ساختاری (اندازه بنگاه، دفاتر انتقال فناوری،
-                  سرمایه جسورانه) پیش می‌رود که هیچ اهرم خطی منفردی در این استخر
-                  در N = ۱۵ نمی‌گیرد.
+                  این با تشخیص کیفی هم می‌خواند: افت تدریجی GII ایتالیا از
+                  ورودی‌های راکد و گلوگاه ساختاری تبدیل دانش می‌آید — اندازه
+                  بنگاه، دفاتر انتقال فناوری و سرمایه جسورانه — و هیچ اهرم خطی
+                  منفردی در این استخر با ۱۵ مشاهده آن را نمی‌گیرد.
                 </p>
               </>
             ) : (
@@ -255,17 +256,19 @@ function CountryGii({ country, model }: { country: Country; model: GiiModel }) {
             {lang === "fa" ? (
               <>
                 <p>
-                  همان حکم، نمونه کوچک‌تر: F p = ۰٫۷۱۲، R² تعدیل‌شده = ۰٫۲۰۸−،
-                  هیچ‌چیز معنادار نیست. الگوی وقفه دست‌کم <strong>منسجم</strong>{" "}
-                  است — ضریب تحقیق‌وتوسعه با وقفه ۰٫۶۷ → ۱٫۴۰ → ۱٫۸۶ بالا
-                  می‌رود، سازگار با تبدیل تأخیری — اما هر p ≥ ۰٫۶۲، پس اشاره‌ای
-                  برای داده آینده است، نه یافته.
+                  همان حکم با نمونه‌ای کوچک‌تر: p آزمون F برابر ۰٫۷۱۲، R²
+                  تعدیل‌شده ۰٫۲۰۸− و هیچ ضریب معناداری. الگوی وقفه دست‌کم{" "}
+                  <strong>منسجم</strong> است؛ ضریب تحقیق و توسعه با وقفه از ۰٫۶۷
+                  به ۱٫۴۰ و بعد ۱٫۸۶ بالا می‌رود که با تبدیل تأخیری می‌خواند،
+                  اما همه p-مقادیر بالای ۰٫۶۲ هستند. این یک سرنخ برای داده‌های
+                  آینده است، نه یافته.
                 </p>
                 <p>
-                  به یاد آورید GII چیست: ترکیبی که همین حالا تحقیق‌وتوسعه، ثبت
-                  اختراع و صادرات را در ارکانش جا داده. رگرسیون آن روی اجزای
-                  خودش تا حدی همان‌گوست — به همین دلیل ثبت اختراع، مقالات و سطوح
-                  صادرات از ابتدا حذف شدند و سهم های‌تک بازمانده پرچم صریح دارد.
+                  یادمان باشد GII چیست: شاخصی ترکیبی که همین حالا تحقیق و توسعه،
+                  ثبت اختراع و صادرات را در ارکان خود جا داده است. رگرسیون آن
+                  روی اجزای خودش تا حدی دور باطل است؛ برای همین ثبت اختراع،
+                  مقالات و سطح صادرات از ابتدا کنار گذاشته شدند و سهم های‌تک
+                  باقی‌مانده هم پرچم صریح دارد.
                 </p>
               </>
             ) : (
@@ -305,10 +308,7 @@ export default function AnalysisGiiPage() {
           "The same VIF≤5 + HC3 discipline applied to the Global Innovation Index score. The candidate pool deliberately excludes patents, journal articles and hi-tech export levels — they are ingredients of the index itself. R&D enters at lags 0–2 with a sensitivity check; the surviving lag is chosen by elimination, then each lag is tested in isolation.",
         )}
         chips={[
-          {
-            label: t("Δ target").replace("Δ ", ""),
-            value: t("GII score (0–100)"),
-          },
+          { label: t("Target"), value: t("GII score (0–100)") },
           {
             label: t("Pool"),
             value: t("{n} candidates", {

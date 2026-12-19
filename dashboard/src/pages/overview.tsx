@@ -126,14 +126,12 @@ export default function OverviewPage() {
   const { openChat } = useChatDock();
   const navigate = useNavigate();
   const { t, lang } = useI18n();
-  const { events, metricById } = useAtlasData();
+  const { events } = useAtlasData();
   const prov = provenanceCounts();
   const cells = Object.values(prov).reduce((a, b) => a + b, 0);
   const italyJournals = DATA.Italy.journal_articles.map((p) => p.value);
   const finlandExports = DATA.Finland.hitech_exports_usd.map((p) => p.value);
   const fiAr1 = DLM_FIXED.Finland.real_only.dynamic_ar1.joint_rd_test.p_value;
-  const fiKill =
-    DLM_FIXED.Finland.all_available.dynamic_ar1.joint_rd_test.p_value;
 
   const analyses = [
     {

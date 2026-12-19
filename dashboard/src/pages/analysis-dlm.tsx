@@ -4,15 +4,11 @@ import {
   ReadingCard,
   VifBars,
 } from "@/components/analysis";
-import { CountryTag, StatBox } from "@/components/atoms";
+import { CountryTag } from "@/components/atoms";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/components/ui/chart";
+import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import { Segmented } from "@/components/ui/segmented";
 import {
   Table,
@@ -39,8 +35,7 @@ import {
 import { COUNTRIES, type Country } from "@/data/series";
 import { useI18n } from "@/i18n";
 import { FA_DLM_NOTES, FA_DLM_WARNINGS } from "@/i18n/fa";
-import { countryName } from "@/i18n/localized";
-import { pVal } from "@/lib/format";
+import { numLabel, pVal } from "@/lib/format";
 import { prettyFeature } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import {
@@ -50,7 +45,7 @@ import {
   FlaskConical,
   ShieldAlert,
 } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   Bar,
   BarChart,
@@ -81,6 +76,15 @@ const EN_WARNINGS: Record<string, string> = {
 
 type Bw = 1 | 2;
 
+interface LagDatum {
+  lag: string;
+  coef: number;
+  err: [number, number];
+  ci: [number, number];
+  p: number;
+  tone: "ok" | "ten" | "ns";
+}
+
 function pOf(coef: FixedDlmModel["coefficients"][number], bw: Bw) {
   return bw === 1 ? coef.p_hac1 : coef.p_hac2;
 }
@@ -97,6 +101,10 @@ function ciOf(
 function sigTone(p: number): "ok" | "ten" | "ns" {
   return p < 0.05 ? "ok" : p < 0.1 ? "ten" : "ns";
 }
+function signedB(n: number, digits = 2) {
+  return `${n >= 0 ? "+" : "−"}$${Math.abs(n).toFixed(digits)}B`;
+}
+
 function SigBadgeP({ p }: { p: number }) {
   const { t } = useI18n();
   const tone = sigTone(p);
@@ -119,6 +127,45 @@ function SigBadgeP({ p }: { p: number }) {
   );
 }
 
+function LagTip({
+  active,
+  label,
+  rows,
+}: {
+  active?: boolean;
+  label?: string | number;
+  rows: LagDatum[];
+}) {
+  const { t } = useI18n();
+  if (!active || label === undefined) return null;
+  const row = rows.find((r) => r.lag === String(label));
+  if (!row) return null;
+  return (
+    <div className="min-w-[190px] rounded-lg border border-border bg-popover/95 px-3 py-2 shadow-xl backdrop-blur">
+      <div className="mb-1 text-xs font-semibold">{row.lag}</div>
+      <div className="flex items-baseline justify-between gap-3 text-xs">
+        <span className="text-muted-foreground">β</span>
+        <span className="font-semibold tabular">{signedB(row.coef, 1)}</span>
+      </div>
+      <div className="flex items-baseline justify-between gap-3 text-xs">
+        <span className="text-muted-foreground">95% CI</span>
+        <span className="font-mono tabular">
+          [{row.ci[0].toFixed(1)}, {row.ci[1].toFixed(1)}]
+        </span>
+      </div>
+      <div className="mt-1.5 flex items-center justify-between gap-3 border-t border-border pt-1.5 text-xs">
+        <span className="text-muted-foreground tabular">p {pVal(row.p)}</span>
+        <SigBadgeP p={row.p} />
+      </div>
+      <div className="mt-1 text-[10px] text-muted-foreground">
+        {t(
+          "β in $B per +1pp ΔR&D (lags) or per +$1,000 ΔGDP pc; break dummies in $B.",
+        )}
+      </div>
+    </div>
+  );
+}
+
 function LagProfile({
   model,
   bw,
@@ -130,15 +177,16 @@ function LagProfile({
 }) {
   const { t, lang } = useI18n();
   const accent = country === "Italy" ? "var(--italy)" : "var(--finland)";
-  const data = model.coefficients
+  const data: LagDatum[] = model.coefficients
     .filter((c) => model.rd_lag_terms.includes(c.feature))
     .map((c) => {
-      const [lo, hi] = ciOf(model, c, bw);
+      const ci = ciOf(model, c, bw);
       const p = pOf(c, bw);
       return {
         lag: prettyFeature(c.feature, lang),
         coef: c.coef,
-        err: [c.coef - lo, hi - c.coef] as [number, number],
+        err: [c.coef - ci[0], ci[1] - c.coef],
+        ci,
         p,
         tone: sigTone(p),
       };
@@ -176,17 +224,7 @@ function LagProfile({
           <ReferenceLine y={0} stroke="var(--border)" />
           <ChartTooltip
             cursor={{ fill: "var(--muted)", fillOpacity: 0.35 }}
-            content={
-              <ChartTooltipContent
-                formatter={(v, _n, item) => {
-                  const row = item?.payload as { lag: string } | undefined;
-                  return t("{v}B per +1pp ΔR&D ({lag})", {
-                    v: `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}`,
-                    lag: row?.lag ?? "",
-                  });
-                }}
-              />
-            }
+            content={<LagTip rows={data} />}
           />
           <Bar
             dataKey="coef"
@@ -220,7 +258,7 @@ function LagProfile({
             <LabelList
               dataKey="p"
               position="top"
-              formatter={(p: number) => `p ${pVal(p)}`}
+              formatter={(p) => numLabel(p, (n) => `p ${pVal(n)}`)}
               style={{ fill: "var(--muted-foreground)", fontSize: 9.5 }}
             />
           </Bar>
@@ -244,7 +282,6 @@ function DiagChip({
   return (
     <Tooltip>
       <TooltipTrigger
-        nativeButton={false}
         render={
           <div
             className={cn(
@@ -302,6 +339,12 @@ function CountryCard({
     { key: "rd", label: t("Δ R&D") },
     { key: "gdp_per_capita", label: t("Δ GDP pc") },
   ] as const;
+  const fitHint = t("Fit window {a}–{b} · N = {n} · residual df = {df}", {
+    a: model.year_start,
+    b: model.year_end,
+    n: model.n_obs,
+    df: model.df_resid,
+  });
 
   return (
     <Card>
@@ -318,12 +361,7 @@ function CountryCard({
           <DiagChip
             label={t("N")}
             value={String(model.n_obs)}
-            hint={t("Fit window {a}–{b} · N = {n} · residual df = {df}", {
-              a: model.year_start,
-              b: model.year_end,
-              n: model.n_obs,
-              df: model.df_resid,
-            })}
+            hint={fitHint}
             tone="ok"
           />
           <DiagChip
@@ -383,7 +421,7 @@ function CountryCard({
               />
               {t("Joint R&D test")}
             </div>
-            <span className="font-mono text-sm tabular">
+            <span className="font-mono text-sm tabular" dir="ltr">
               {t("F({a}, {b}) = {f}", {
                 a: joint.df_num,
                 b: joint.df_denom,
@@ -492,7 +530,10 @@ function CountryCard({
                       >
                         {pVal(c.p_hac2)}
                       </TableCell>
-                      <TableCell className="text-end font-mono text-xs tabular">
+                      <TableCell
+                        className="text-end font-mono text-xs tabular"
+                        dir="ltr"
+                      >
                         [{lo.toFixed(1)}, {hi.toFixed(1)}]
                       </TableCell>
                       <TableCell>
@@ -525,9 +566,7 @@ function CountryCard({
                 <span className="font-medium">
                   {prettyFeature(b.feature, lang)}
                 </span>
-                <span className="font-mono tabular">
-                  {b.coef >= 0 ? "+" : "−"}${Math.abs(b.coef).toFixed(2)}B
-                </span>
+                <span className="font-mono tabular">{signedB(b.coef)}</span>
                 <SigBadgeP p={pOf(b, bw)} />
               </span>
             ))}
@@ -624,14 +663,7 @@ function CountryCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-          <span className="tabular">
-            {t("Fit window {a}–{b} · N = {n} · residual df = {df}", {
-              a: model.year_start,
-              b: model.year_end,
-              n: model.n_obs,
-              df: model.df_resid,
-            })}
-          </span>
+          <span className="tabular">{fitHint}</span>
           <span>·</span>
           <span>
             {policy === "real_only"
@@ -663,16 +695,17 @@ function CountryCard({
               {lang === "fa" ? (
                 <>
                   <p>
-                    هیچ جمله ΔR&D معنادار نیست (همه p ≥ ۰٫۲۱) و آزمون مشترک p =
-                    ۰٫۵۹ است. آنچه مدل واقعاً قیمت‌گذاری می‌کند{" "}
-                    <strong>متغیر مجازی جهش ۲۰۲۲–۲۴</strong> است: ۸٫۹۲+ میلیارد
-                    $ (p = ۰٫۰۱۱ با HAC1). جهش صادرات ایتالیا یک شکست ساختاری
-                    است، نه پاسخ به تغییرات تحقیق‌وتوسعه.
+                    هیچ‌کدام از وقفه‌های ΔR&D معنادار نیست (همه p بزرگ‌تر از
+                    ۰٫۲۱) و آزمون مشترک هم p=۰٫۵۹ می‌دهد. چیزی که مدل واقعاً
+                    می‌بیند <strong>متغیر شکست ۲۰۲۲–۲۰۲۴</strong> است: ۸٫۹۲+
+                    میلیارد دلار با p=۰٫۰۱۱. یعنی جهش صادرات ایتالیا یک شکست
+                    ساختاری است، نه واکنش به تغییر هزینه تحقیق و توسعه.
                   </p>
                   <p>
-                    تفاضل‌گیری VIF وقفه‌ها را از ۱۴–۳۷ به ۱٫۹–۵٫۲ رساند و DW را
-                    به ۲٫۶۵ — اما «معناداری» سطوح قدیمی (p مشترک ۰٫۰۱۰) کاملاً
-                    بخار شد. این همان چیزی است که حذف روند مشترک باید انجام دهد.
+                    تفاضل‌گیری VIF وقفه‌ها را از بازه ۱۴ تا ۳۷ به ۱٫۹ تا ۵٫۲
+                    رساند و دوربین–واتسون را به ۲٫۶۵؛ اما «معناداری» مدل سطوح
+                    (p=۰٫۰۱۰) کامل از بین رفت. این دقیقاً همان کاری است که حذف
+                    روند مشترک باید بکند.
                   </p>
                 </>
               ) : (
@@ -698,16 +731,16 @@ function CountryCard({
               {lang === "fa" ? (
                 <>
                   <p>
-                    افزودن Δصادرات با وقفه (AR1) چیزی به استنباط تحقیق‌وتوسعه
-                    اضافه نمی‌کند: p مشترک ۰٫۷۸، خود جمله AR(1) غیرمعنادار (p =
-                    ۰٫۱۷). دو متغیر مجازی شکست معنادار می‌شوند — بحران مالی
-                    ۳٫۴۴− میلیارد $ (p = ۰٫۰۲۵) و جهش ۹٫۰۱+ میلیارد $ (p =
-                    ۰٫۰۱۹) — یعنی مدل عمدتاً دو شوک را دوباره برازش می‌کند.
+                    اضافه‌کردن وقفه صادرات (AR1) چیزی به نتیجه اضافه نمی‌کند: p
+                    مشترک ۰٫۷۸ و خود جمله AR(1) هم بی‌معناست (p=۰٫۱۷). در عوض دو
+                    متغیر شکست معنادار می‌شوند؛ بحران مالی ۳٫۴۴− میلیارد دلار
+                    (p=۰٫۰۲۵) و جهش ۹٫۰۱+ میلیارد دلار (p=۰٫۰۱۹). یعنی مدل بیشتر
+                    دارد دو شوک را بازسازی می‌کند.
                   </p>
                   <p>
-                    با ۹ پارامتر روی ۱۵ مشاهده (df = ۶)، این مشخصه
-                    بیش‌برازش‌شده‌ترین حالت است؛ R² بالاتر (۰٫۷۸) خرید استنباط
-                    نیست.
+                    با ۹ پارامتر روی ۱۵ مشاهده و فقط ۶ درجه آزادی، این مشخصه
+                    بیشترین خطر بیش‌برازش را دارد؛ R² بالاتر (۰٫۷۸) اینجا به
+                    معنای نتیجه قوی‌تر نیست.
                   </p>
                 </>
               ) : (
@@ -733,15 +766,15 @@ function CountryCard({
             {lang === "fa" ? (
               <>
                 <p>
-                  هیچ وقفه ΔR&D معنادار نیست (p مشترک ۰٫۴۳). تشخیص‌ها دو پرچم
-                  باقی می‌گذارند: LB(1) p = ۰٫۰۳۹ (خودهمبستگی باقیمانده) و ΔR&D
-                  هنوز ناماناست (ADF p = ۰٫۳۶۹). تنها ضریب معنادار، متغیر مجازی
-                  همه‌گیری (۱٫۱۴+ میلیارد $، p = ۰٫۰۴۵) است — کوچک و حاشیه‌ای.
+                  هیچ وقفه‌ای معنادار نیست (p مشترک ۰٫۴۳). دو هشدار باقی
+                  می‌ماند: خودهمبستگی باقیمانده (LB1 p=۰٫۰۳۹) و نامانا بودن ΔR&D
+                  (ADF p=۰٫۳۶۹). تنها ضریب معنادار، متغیر شکست کروناست با ۱٫۱۴+
+                  میلیارد دلار (p=۰٫۰۴۵) که کوچک و مرزی است.
                 </p>
                 <p>
-                  سقوط نوکیا در سطوح «معناداری» قوی می‌ساخت (p مشترک ۰٫۰۰۰۶)؛ پس
-                  از تفاضل‌گیری آن همبستگی روند مشترک از بین می‌رود. این شکست،
-                  نه وقفه تحقیق‌وتوسعه، داستان صادرات فنلاند است.
+                  در مدل سطوح، سقوط نوکیا «معناداری» قوی می‌ساخت (p=۰٫۰۰۰۶). با
+                  تفاضل‌گیری آن هم‌روندی از بین می‌رود. داستان صادرات فنلاند را
+                  همان شکست می‌گوید، نه وقفه تحقیق و توسعه.
                 </p>
               </>
             ) : (
@@ -767,16 +800,16 @@ function CountryCard({
             {lang === "fa" ? (
               <>
                 <p>
-                  این تنها خانه‌ای است که آزمون مشترک معنادار می‌دهد (p = ۰٫۰۰۹،
-                  R² = ۰٫۹۸۴). اما هیچ وقفه منفردی در ۵٪ معنادار نیست (وقفه ۰ p
-                  = ۰٫۰۶۳، وقفه ۲ p = ۰٫۰۸۳، با علامت‌های مخالف)، متغیر مجازی
-                  بحران مالی ۸٫۲۴− میلیارد $ بار اصلی را می‌کشد، و تشخیص‌ها هنوز
-                  خودهمبستگی (LB1 p = ۰٫۰۲۸، DW = ۲٫۹۲) و ΔR&D نامانا را نشان
-                  می‌دهند.
+                  این تنها خانه‌ای است که آزمون مشترک معنادار می‌دهد (p=۰٫۰۰۹ و
+                  R²=۰٫۹۸۴). اما هیچ وقفه‌ای به‌تنهایی در ۵٪ معنادار نیست (وقفه
+                  ۰ با p=۰٫۰۶۳ و وقفه ۲ با p=۰٫۰۸۳، آن هم با علامت‌های مخالف)،
+                  بار اصلی روی دوش متغیر بحران مالی است با ۸٫۲۴− میلیارد دلار، و
+                  تشخیص‌ها هنوز خودهمبستگی (LB1 p=۰٫۰۲۸ و DW=۲٫۹۲) و نامانا بودن
+                  ΔR&D را نشان می‌دهند.
                 </p>
                 <p>
-                  کارت شکنندگی زیر را بخوانید: با سیاست همه-داده‌ها، p مشترک به
-                  ۰٫۴۳۶ می‌رود. این یک یافته نیست — یک خانه شکننده است.
+                  کارت شکنندگی پایین را ببینید: با وارد کردن همه داده‌ها p مشترک
+                  به ۰٫۴۳۶ می‌رسد. این یک یافته نیست، یک نتیجه شکننده است.
                 </p>
               </>
             ) : (
@@ -804,7 +837,7 @@ function CountryCard({
 }
 
 function ComparisonSection() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -832,13 +865,13 @@ function ComparisonSection() {
             </TableHeader>
             <TableBody>
               {DLM_COMPARISON.map((r) => (
-                <>
-                  <TableRow key={`${r.country}-head`} className="bg-muted/30">
+                <Fragment key={r.country}>
+                  <TableRow className="bg-muted/30">
                     <TableCell colSpan={5} className="font-semibold">
                       <CountryTag country={r.country} />
                     </TableCell>
                   </TableRow>
-                  <TableRow key={`${r.country}-n`}>
+                  <TableRow>
                     <TableCell className="font-medium">{t("N")}</TableCell>
                     <TableCell className="text-end font-mono text-xs tabular">
                       {r.old_N}
@@ -853,7 +886,7 @@ function ComparisonSection() {
                       {r.all_N}
                     </TableCell>
                   </TableRow>
-                  <TableRow key={`${r.country}-dw`}>
+                  <TableRow>
                     <TableCell className="font-medium">{t("DW")}</TableCell>
                     <TableCell className="text-end font-mono text-xs tabular">
                       {r.old_DW.toFixed(2)}
@@ -868,7 +901,7 @@ function ComparisonSection() {
                       {r.all_DW.toFixed(2)}
                     </TableCell>
                   </TableRow>
-                  <TableRow key={`${r.country}-lb`}>
+                  <TableRow>
                     <TableCell className="font-medium">
                       {t("LB(2) p")}
                     </TableCell>
@@ -890,7 +923,7 @@ function ComparisonSection() {
                       {pVal(r.all_LB2_p)}
                     </TableCell>
                   </TableRow>
-                  <TableRow key={`${r.country}-vif`}>
+                  <TableRow>
                     <TableCell className="font-medium">
                       {t("Max lag VIF")}
                     </TableCell>
@@ -907,7 +940,7 @@ function ComparisonSection() {
                       —
                     </TableCell>
                   </TableRow>
-                  <TableRow key={`${r.country}-joint`}>
+                  <TableRow>
                     <TableCell className="font-medium">
                       {t("Joint R&D p")}
                     </TableCell>
@@ -920,7 +953,7 @@ function ComparisonSection() {
                     <TableCell
                       className={cn(
                         "text-end font-mono text-xs tabular",
-                        r.AR1_joint_RD_p < 0.05 && "text-gold font-semibold",
+                        r.AR1_joint_RD_p < 0.05 && "font-semibold text-gold",
                       )}
                     >
                       {pVal(r.AR1_joint_RD_p)}
@@ -929,7 +962,7 @@ function ComparisonSection() {
                       {pVal(r.all_joint_RD_p)}
                     </TableCell>
                   </TableRow>
-                </>
+                </Fragment>
               ))}
             </TableBody>
           </Table>
@@ -946,13 +979,17 @@ function ComparisonSection() {
               <div className="flex flex-wrap gap-2 text-xs">
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-italy/40 bg-italy/10 px-2.5 py-1 text-italy">
                   <ArrowDownRight className="size-3.5" aria-hidden />
-                  {t("Max lag VIF")} {r.old_max_lag_VIF.toFixed(1)} →{" "}
-                  {r.real_max_VIF.toFixed(1)}
+                  {t("Max lag VIF")}{" "}
+                  <span className="tabular" dir="ltr">
+                    {r.old_max_lag_VIF.toFixed(1)} → {r.real_max_VIF.toFixed(1)}
+                  </span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-gold/40 bg-gold/10 px-2.5 py-1 text-gold">
                   <ArrowUpRight className="size-3.5" aria-hidden />
-                  {t("Joint R&D p")} {pVal(r.old_joint_RD_HC3_p)} →{" "}
-                  {pVal(r.real_joint_RD_p)}
+                  {t("Joint R&D p")}{" "}
+                  <span className="tabular" dir="ltr">
+                    {pVal(r.old_joint_RD_HC3_p)} → {pVal(r.real_joint_RD_p)}
+                  </span>
                 </span>
               </div>
             </div>
@@ -979,32 +1016,20 @@ function FragilityCard() {
   const items =
     lang === "fa"
       ? [
-          "خودهمبستگی باقیمانده جان می‌ماند: LB(1) p = ۰٫۰۲۸ و DW = ۲٫۹۲ نشانه خودهمبستگی منفی — HAC کوواریانس را تنظیم می‌کند، وابستگی را برنمی‌دارد.",
-          "ΔR&D هنوز ناماناست (ADF p = ۰٫۳۶۹): تفاضل‌گیری سری ورودی را کاملاً درمان نکرد.",
-          "۹ پارامتر روی ۱۵ مشاهده (df = ۶): R² = ۰٫۹۸۴ دقیقاً بیش‌برازش در این اندازه نمونه است.",
-          "هیچ وقفه منفردی در ۵٪ معنادار نیست: وقفه ۰ p = ۰٫۰۶۳ و وقفه ۲ p = ۰٫۰۸۳ فقط به ۱۰٪ می‌رسند، با علامت‌های مخالف.",
-          "متغیر مجازی بحران مالی (۸٫۲۴− میلیارد $، p < ۰٫۰۰۱) بار اصلی را می‌کشد — مدل عمدتاً سقوط ۲۰۰۹ را دوباره برازش می‌کند.",
-          "با سیاست همه-داده‌ها ناپدید می‌شود: p مشترک = ۰٫۴۳۶، جمله AR(1) p = ۰٫۵۴۰. نتیجه‌ای که به کنارگذاشتن چهار سال لبه‌ای وابسته است، یافته نیست.",
+          "خودهمبستگی باقیمانده هنوز هست: LB1 p=۰٫۰۲۸ و DW=۲٫۹۲ که به خودهمبستگی منفی اشاره دارد. HAC فقط کوواریانس را اصلاح می‌کند، وابستگی را از بین نمی‌برد.",
+          "ΔR&D هنوز ناماناست (ADF p=۰٫۳۶۹)؛ تفاضل‌گیری سری ورودی را کامل درمان نکرد.",
+          "۹ پارامتر روی ۱۵ مشاهده یعنی ۶ درجه آزادی؛ R²=۰٫۹۸۴ در این اندازه نمونه بیشتر نشانه بیش‌برازش است تا برازش خوب.",
+          "هیچ وقفه‌ای به‌تنهایی در ۵٪ معنادار نیست: وقفه ۰ با p=۰٫۰۶۳ و وقفه ۲ با p=۰٫۰۸۳ فقط به ۱۰٪ می‌رسند، آن هم با علامت‌های مخالف.",
+          "بار اصلی روی دوش متغیر بحران مالی است (۸٫۲۴− میلیارد دلار، p<۰٫۰۰۱). مدل بیشتر سقوط ۲۰۰۹ را بازسازی می‌کند تا یک سازوکار تحقیق و توسعه.",
+          "با استفاده از همه داده‌ها ناپدید می‌شود: p مشترک ۰٫۴۳۶ و جمله AR(1) با p=۰٫۵۴۰. نتیجه‌ای که به کنار گذاشتن چهار سال لبه‌ای بند باشد، یافته نیست.",
         ]
       : [
-          t(
-            "Residual autocorrelation survives: LB(1) p = 0.028, and DW = 2.92 hints negative autocorrelation — HAC adjusts the covariance, it does not remove the dependence.",
-          ),
-          t(
-            "ΔR&D is still non-stationary (ADF p = 0.369): differencing did not fully cure the input series.",
-          ),
-          t(
-            "9 parameters on 15 observations (df = 6): R² = 0.984 is exactly what overfitting looks like at this sample size.",
-          ),
-          t(
-            "No single R&D lag is significant at 5%: lag-0 p = 0.063 and lag-2 p = 0.083 reach only 10%, with opposite signs.",
-          ),
-          t(
-            "The GFC dummy (−$8.24B, p < 0.001) does the heavy lifting — the model mostly re-fits the 2009 crash, not an R&D mechanism.",
-          ),
-          t(
-            "It vanishes under the all-available policy: joint p = 0.436, AR(1) term p = 0.540. A result that depends on excluding four edge years is not a finding.",
-          ),
+          "Residual autocorrelation survives: LB(1) p = 0.028, and DW = 2.92 hints negative autocorrelation — HAC adjusts the covariance, it does not remove the dependence.",
+          "ΔR&D is still non-stationary (ADF p = 0.369): differencing did not fully cure the input series.",
+          "9 parameters on 15 observations (df = 6): R² = 0.984 is exactly what overfitting looks like at this sample size.",
+          "No single R&D lag is significant at 5%: lag-0 p = 0.063 and lag-2 p = 0.083 reach only 10%, with opposite signs.",
+          "The GFC dummy (−$8.24B, p < 0.001) does the heavy lifting — the model mostly re-fits the 2009 crash, not an R&D mechanism.",
+          "It vanishes under the all-available policy: joint p = 0.436, AR(1) term p = 0.540. A result that depends on excluding four edge years is not a finding.",
         ];
   return (
     <Card className="border-rose/40 bg-rose/5">

@@ -10,13 +10,7 @@ const compactFmt = new Intl.NumberFormat("en-US", {
 });
 
 export type ValueKind =
-  | "count"
-  | "usd"
-  | "pct1"
-  | "pct2"
-  | "pts1"
-  | "money0"
-  | "pop";
+  "count" | "usd" | "pct1" | "pct2" | "pts1" | "money0" | "pop";
 
 export function compact(n: number): string {
   return compactFmt.format(n);
@@ -99,6 +93,15 @@ export function fmtInt(n: number): string {
 
 export function fmt1(n: number): string {
   return nf1.format(n);
+}
+
+/**
+ * Recharts label values arrive as `string | number | undefined`.
+ * Normalise before formatting so a missing tick never prints "NaN".
+ */
+export function numLabel(v: unknown, fmt: (n: number) => string): string {
+  const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
+  return Number.isFinite(n) ? fmt(n) : "";
 }
 
 export function uid(): string {

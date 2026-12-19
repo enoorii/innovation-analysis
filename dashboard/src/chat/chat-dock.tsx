@@ -268,7 +268,6 @@ export function ChatDock() {
               <div className="ms-auto flex items-center gap-1">
                 <Tooltip>
                   <TooltipTrigger
-                    nativeButton={false}
                     render={
                       <span className="rounded-md border border-border bg-muted/50 px-2 py-1 font-mono text-[10px] text-muted-foreground" />
                     }
@@ -391,11 +390,11 @@ export function ChatDock() {
                   {t(
                     "Charts work offline; the chat needs FastAPI. Start it with",
                   )}{" "}
-                  <code className="rounded bg-muted px-1 font-mono">
+                  <code className="rounded bg-muted px-1 font-mono" dir="ltr">
                     uv run poe dev
                   </code>{" "}
                   {t("in")}{" "}
-                  <code className="rounded bg-muted px-1 font-mono">
+                  <code className="rounded bg-muted px-1 font-mono" dir="ltr">
                     backend/
                   </code>{" "}
                   {t("(port 9123).")}

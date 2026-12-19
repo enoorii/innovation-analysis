@@ -92,7 +92,7 @@ function ActiveBar({ isActive }: { isActive: boolean }) {
 }
 
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const { metrics } = useAtlasData();
   const groups: MetricGroup[] = ["outputs", "inputs", "economy"];
   const analyses = [
@@ -117,13 +117,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       {groups.map((g) => (
         <div key={g}>
           <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-            {lang === "fa"
-              ? g === "outputs"
-                ? "خروجی‌های نوآوری"
-                : g === "inputs"
-                  ? "ورودی‌ها و شاخص"
-                  : "اقتصاد و جامعه"
-              : GROUP_LABEL[g]}
+            {t(GROUP_LABEL[g])}
           </div>
           <div className="space-y-0.5">
             {metrics
@@ -243,7 +237,7 @@ export function AppShell() {
   const location = useLocation();
   const [navOpen, setNavOpen] = useState(false);
   const { openChat } = useChatDock();
-  const { t, lang, dir } = useI18n();
+  const { t, dir } = useI18n();
   const { metricBySlug } = useAtlasData();
 
   useEffect(() => {

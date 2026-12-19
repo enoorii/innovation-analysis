@@ -55,7 +55,7 @@ export default function MethodologyPage() {
       icon: Sigma,
       title: t("Three analyses"),
       body: t(
-        "VIF→OLS (HC3) on exports; distributed lag 0–5 on exports; VIF→OLS (HC3) on GII with tautology exclusions and lag sensitivity.",
+        "VIF→OLS (HC3) on exports; distributed lag 0–5 on exports, plus the repaired first-difference pass with HAC errors; VIF→OLS (HC3) on GII with tautology exclusions and lag sensitivity.",
       ),
     },
   ];
@@ -162,7 +162,9 @@ export default function MethodologyPage() {
                       {m.short}
                     </span>
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{m.wb}</TableCell>
+                  <TableCell className="font-mono text-xs" dir="ltr">
+                    {m.wb}
+                  </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
                     {m.unit}
                   </TableCell>
@@ -274,7 +276,7 @@ export default function MethodologyPage() {
             </CardHeader>
             <CardContent className="text-xs leading-relaxed text-muted-foreground">
               {t(
-                "Analysis 1 found no contemporaneous R&D association, so lags 0–5 are the natural follow-up. But all series are I(1): a levels DLM risks spurious fit, lag VIFs reach 66, and N shrinks to 17. The dashboard prints the metadata warning verbatim and treats the profile as descriptive until an ARDL/VECM pass exists.",
+                "Analysis 1 found no contemporaneous R&D association, so lags 0–5 are the natural follow-up. But all series are I(1): a levels DLM risks spurious fit, lag VIFs reach 66, and N shrinks to 17. The repaired pass — first differences, lags 0–2, break dummies and Newey–West errors — cleaned the mechanics but not the inference: joint R&D tests stay non-significant in 7 of 8 specifications.",
               )}
             </CardContent>
           </Card>
@@ -291,7 +293,7 @@ export default function MethodologyPage() {
             <TableBody>
               {EXCLUSIONS.map((e) => (
                 <TableRow key={e.feature}>
-                  <TableCell className="font-mono text-xs">
+                  <TableCell className="font-mono text-xs" dir="ltr">
                     {e.feature}
                   </TableCell>
                   <TableCell className="max-w-[420px] text-xs text-muted-foreground">
@@ -318,12 +320,12 @@ export default function MethodologyPage() {
           items={
             lang === "fa"
               ? [
-                  "اندازه نمونه: ۲۲ (صادرات)، ۱۵–۱۹ (وقفه تفاضلی)، ۱۵/۱۳ (GII). فقط اثرهای بزرگ قابل‌تشخیص‌اند؛ غیرمعناداری به معنای غیاب نیست.",
-                  "سطوح رونددار R² را متورم می‌کنند؛ لگاریتم می‌کاهد اما حذف نمی‌کند. گذر تفاضلی/ARDL مسیر ارتقاست — و گذر تفاضلی انجام‌شده نشان داد سیگنال مشترک روند بود.",
-                  "HC3 ناهم‌واریانسی را رفع می‌کند نه خودهمبستگی را؛ در گذر تفاضلی از نیوی–وست HAC استفاده شد، اما خودهمبستگی در مشخصه AR(1) فنلاند باقی ماند.",
-                  "شکست‌های ساختاری — نوکیا ۲۰۰۹–۲۰۱۴، جهش ۲۰۲۲–۲۴ ایتالیا — درون هر پنجره‌اند؛ در گذر تفاضلی با متغیر مجازی شکست مدل شدند و همان شکست‌ها معنادار ماندند، نه تحقیق‌وتوسعه.",
-                  "ضرایب جینی یک واحد کامل را از بازه ±۱٫۵ واحد برون‌یابی می‌کنند: آماری معنادار، معنایی شکننده.",
-                  "هیچ ادعای علّی: «X باعث Y می‌شود» با این طراحی پشتیبانی نمی‌شود. داده تابلویی، شبه‌آزمایش یا مدل علّی سری زمانی لازم است.",
+                  "اندازه نمونه: ۲۲ مشاهده برای صادرات، ۱۵ تا ۱۹ برای مدل تفاضلی و ۱۵ و ۱۳ برای GII. فقط اثرهای بزرگ قابل‌تشخیص‌اند؛ بی‌معنا بودن به معنای نبودن نیست.",
+                  "سطوح رونددار R² را متورم می‌کنند؛ لگاریتم کم می‌کند اما از بین نمی‌برد. گذر تفاضلی انجام‌شده نشان داد سیگنال مدل سطوح همان روند مشترک بوده است.",
+                  "HC3 ناهم‌واریانسی را اصلاح می‌کند نه خودهمبستگی را. در گذر تفاضلی از نیوی–وست استفاده شد، اما خودهمبستگی در حالت AR(1) فنلاند باقی ماند.",
+                  "شکست‌های ساختاری — نوکیا ۲۰۰۹ تا ۲۰۱۴ و جهش ۲۰۲۲–۲۴ ایتالیا — داخل همه پنجره‌ها هستند. در گذر تفاضلی با متغیر مجازی مدل شدند و همین شکست‌ها معنادار ماندند، نه تحقیق و توسعه.",
+                  "ضرایب جینی یک واحد کامل را از دامنه‌ای ±۱٫۵ واحدی تعمیم می‌دهند: از نظر آماری معنادار، از نظر معنایی شکننده.",
+                  "هیچ ادعای علّی: جمله «X باعث Y می‌شود» با این طراحی پشتیبانی نمی‌شود. برای آن داده تابلویی، شبه‌آزمایش یا مدل علّی سری زمانی لازم است.",
                 ]
               : [
                   "Sample sizes: 22 (exports), 15–19 (differenced DLM), 15/13 (GII). Only large effects are detectable; non-significance is not absence.",
@@ -395,7 +397,9 @@ cd dashboard && pnpm install && pnpm dev`}
                 {t(
                   "Charts use Recharts — the library shadcn's chart theming targets — driven by CSS variables so light/dark themes and exports stay consistent. Chart data is bundled from",
                 )}{" "}
-                <span className="font-mono">data/processed/*.json</span>
+                <span className="font-mono" dir="ltr">
+                  data/processed/*.json
+                </span>
                 {t(
                   "; the AI analyst retrieves from the markdown knowledge base (VIF, DLM, GII, country analyses) and answers with source citations. Session memory lives server-side, keyed by a client-persisted UUID.",
                 )}
